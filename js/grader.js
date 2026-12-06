@@ -131,13 +131,17 @@
     const words = toks.filter(w => !/^\d/.test(w));
     const numHits = nums.filter(n => said.has(n)).length;
     const wordHits = words.filter(w => wordHit(w, said)).length;
-    if (nums.length && numHits < Math.ceil(nums.length * 0.75)) return false;
+    if (nums.length && numHits < Math.ceil(nums.length * 0.5)) return false;
     if (!words.length) return true;
     const need = words.length <= 2 ? 1 : Math.ceil(words.length * 0.5);
     return wordHits >= need || (nums.length > 0 && numHits === nums.length && wordHits >= Math.min(need, 1));
   }
 
-  const NAIL = 0.75, MOSTLY = 0.4;
+  // Relaxed on purpose: on a checkride, short and correct beats long and complete.
+  // About half the key points (and at least two) is "Nailed it". Any one key point is "Mostly".
+  const NAIL = 0.5, MOSTLY = 0.2;
+  const nailNeed = total => Math.max(Math.min(2, total), Math.ceil(total * NAIL));
+  const mostlyNeed = total => Math.max(1, Math.ceil(total * MOSTLY));
 
   // Each key point also gets the sentence of the model answer that explains it, so a student
   // who says it the way the model answer does still gets credit.
@@ -160,18 +164,22 @@
     if (nums.some(n => !said.has(n))) return false;
     const words = alt.filter(w => !/^\d/.test(w));
     if (words.length < 3) return false;
-    return words.filter(w => wordHit(w, said)).length >= Math.ceil(words.length * 0.6);
+    return words.filter(w => wordHit(w, said)).length >= Math.ceil(words.length * 0.5);
   }
 
   function grade(q, answer) {
     const said = new Set(tokens(answer));
     const wordCount = String(answer || '').trim().split(/\s+/).filter(Boolean).length;
     const alts = altFor(q);
-    const hits = q.k.map((p, i) => wordCount >= 3 && (pointCovered(p, said) || altCovered(p, alts[i], said)));
-    const n = hits.filter(Boolean).length;
-    const score = q.k.length ? n / q.k.length : 0;
-    const v = score >= NAIL ? 'nail' : score >= MOSTLY ? 'mostly' : 'needs';
-    return { hits, covered: n, total: q.k.length, score, v, words: wordCount };
+    const hits = q.k.map((p, i) => wordCount >= 2 && (pointCovered(p, said) || altCovered(p, alts[i], said)));
+    const n = hits.filter(Boolean).length, total = q.k.length;
+    const score = total ? n / total : 0;
+    const v = !total ? 'needs' : n >= nailNeed(total) ? 'nail' : n >= mostlyNeed(total) ? 'mostly' : 'needs';
+    // How long the simple answer is, so the app can coach toward saying less.
+    const target = String(q.s || q.a || '').trim().split(/\s+/).length;
+    return { hits, covered: n, total, score, v, words: wordCount, target,
+      nailAt: total ? nailNeed(total) / total : 1, mostlyAt: total ? mostlyNeed(total) / total : 1,
+      long: wordCount > Math.max(70, target * 2.5) };
   }
 
   // ---------- speech recognition
@@ -264,16 +272,20 @@
       if (!this.supported) return false;
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(speakable(text));
-      const v = this.voice || this.pickVoice();
+      const pref = (window.Store && Store.state.settings) || {};
+      const chosen = pref.voiceName && speechSynthesis.getVoices().find(x => x.name === pref.voiceName);
+      const v = chosen || this.voice || this.pickVoice();
       if (v) u.voice = v;
-      u.lang = 'en-US';
-      u.rate = 0.95;
-      u.pitch = 1;
+      u.lang = v ? v.lang : 'en-US';
+      u.rate = Number(pref.voiceRate) || 0.95;
+      u.pitch = Number(pref.voicePitch) || 1;
       u.onend = u.onerror = () => { if (onEnd) onEnd(); };
       speechSynthesis.speak(u);
       return true;
     },
     stop() { if (this.supported) speechSynthesis.cancel(); },
+    // English voices for the Settings picker.
+    voices() { return this.supported ? speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang)) : []; },
     get speaking() { return this.supported && speechSynthesis.speaking; }
   };
   if (Speak.supported) {

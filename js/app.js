@@ -282,11 +282,11 @@
         <ol class="how-flow">${HOW.map((s, i) => `<li><span class="how-n">${i + 1}</span><strong>${s.title}</strong><small>${s.text}</small></li>`).join('')}</ol>
         <p class="faint" style="margin:14px 0 0">Earn points, master each topic, fly every checkride scenario, and pass the Mock Oral to unlock your <strong>Ready for Checkride</strong> sign-off.</p>
       </section>
-      <section class="banner hold compact">
+      ${homeScenarios(mid, st)}
+      <section class="banner hold compact home-hold">
         <h2><span class="sign-hold">HOLD SHORT</span> means back to the books</h2>
         <p>Cleared to Pass helps you <strong>say</strong> what you already know. If you're on Hold Short, go back to your study materials and your CFI first, then come back here to practice.</p>
-      </section>
-      ${homeScenarios(mid, st)}`;
+      </section>`;
     countUp(app);
   }
 
@@ -550,6 +550,15 @@
         </div><p class="faint" style="margin:6px 0 0">After this much study time without a break, you'll get a fuel stop flag suggesting a short break. You can always keep flying.</p></fieldset>
       </section>
       <section class="card">
+        <h2>🔊 Answer voice</h2>
+        ${Speak.supported ? `<p class="faint">The voice that reads the simple answer back to you. Voices come from your device, so the list is different on each one.</p>
+        <label class="field-label" for="voice">Voice</label>
+        <select id="voice" style="max-width:420px">${voiceOptions()}</select>
+        <div class="slider-row"><label for="vrate">Speed</label><input type="range" id="vrate" min="0.6" max="1.5" step="0.05" value="${Number(S.settings.voiceRate) || 0.95}"><output id="vrate-out">${(Number(S.settings.voiceRate) || 0.95).toFixed(2)}×</output></div>
+        <div class="slider-row"><label for="vpitch">Tone</label><input type="range" id="vpitch" min="0.6" max="1.4" step="0.05" value="${Number(S.settings.voicePitch) || 1}"><output id="vpitch-out">${toneLabel(Number(S.settings.voicePitch) || 1)}</output></div>
+        <div class="row" style="margin-top:12px"><button class="btn" data-act="voice-test">▶ Test the voice</button><button class="btn ghost" data-act="voice-reset">Reset to default</button></div>` : '<p class="faint">This browser can\'t read answers out loud. Try Chrome, Edge, or Safari.</p>'}
+      </section>
+      <section class="card">
         <h2>💾 Back up your progress</h2>
         <p>Your name, points, grades, notes, and sign-offs save automatically in this browser. Clearing browser data or switching devices will lose them, so download a backup now and then. Restore it on any device.</p>
         <div class="row"><button class="btn" data-act="export">Download backup</button><label class="btn ghost" tabindex="0">Restore from backup<input type="file" id="import" accept=".json,application/json" hidden></label></div>
@@ -579,6 +588,12 @@
     document.querySelectorAll('input[name="theme"]').forEach(r => r.addEventListener('change', () => { S.settings.theme = r.value; Store.save(); applyTheme(); }));
     $('#autorec').addEventListener('change', e => { S.settings.autoRec = e.target.checked; Store.save(); });
     $('#autosay').addEventListener('change', e => { S.settings.autoSay = e.target.checked; Store.save(); });
+    if ($('#voice')) {
+      $('#voice').addEventListener('change', e => { S.settings.voiceName = e.target.value; Store.save(); Speak.say('This is how your answers will sound.'); });
+      $('#vrate').addEventListener('input', e => { S.settings.voiceRate = Number(e.target.value); $('#vrate-out').textContent = S.settings.voiceRate.toFixed(2) + '×'; });
+      $('#vpitch').addEventListener('input', e => { S.settings.voicePitch = Number(e.target.value); $('#vpitch-out').textContent = toneLabel(S.settings.voicePitch); });
+      ['#vrate', '#vpitch'].forEach(id => $(id).addEventListener('change', () => { Store.save(); Speak.say('This is how your answers will sound.'); }));
+    }
     document.querySelectorAll('input[name="fuel"]').forEach(r => r.addEventListener('change', () => { S.settings.fuelMins = Number(r.value); Store.save(); }));
     $('#import').addEventListener('change', e => {
       const file = e.target.files[0];
@@ -591,6 +606,16 @@
       reader.readAsText(file);
     });
   }
+
+  function voiceOptions() {
+    const cur = Store.state.settings.voiceName || '';
+    const vs = Speak.voices().slice().sort((a, b) => (/en[-_]US/i.test(b.lang) - /en[-_]US/i.test(a.lang)) || a.name.localeCompare(b.name));
+    return `<option value="">Automatic (clearest voice available)</option>` +
+      vs.map(v => `<option value="${esc(v.name)}" ${v.name === cur ? 'selected' : ''}>${esc(v.name.replace(/^(Microsoft|Google)\s+/, ''))} · ${esc(v.lang)}</option>`).join('');
+  }
+  const toneLabel = p => p < 0.9 ? 'Deeper' : p > 1.1 ? 'Higher' : 'Normal';
+  // Voices often load after the page, so refresh the picker when they arrive.
+  if (Speak.supported && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => { const sel = $('#voice'); if (sel) sel.innerHTML = voiceOptions(); });
 
   // ---------- about
   function viewAbout() {
@@ -989,7 +1014,8 @@
           </div>
           <div class="grade-pts">${g.pts ? `+${g.pts}<small>pts</small>` : '<small>points already<br>counted today</small>'}</div>
         </div>
-        <div class="meter" role="img" aria-label="${pct(g.score)}% of key points covered"><span style="--w:${pct(g.score)}%"></span><i style="left:${pct(Grader.MOSTLY)}%"></i><i style="left:${pct(Grader.NAIL)}%"></i></div>
+        <div class="meter" role="img" aria-label="${pct(g.score)}% of key points covered"><span style="--w:${pct(g.score)}%"></span><i style="left:${pct(g.mostlyAt || Grader.MOSTLY)}%"></i><i style="left:${pct(g.nailAt || Grader.NAIL)}%"></i></div>
+        ${g.skipped ? '' : g.long ? `<p class="brevity">✂️ <b>Say less.</b> You used about ${g.words} words. The simple answer is ${g.target}. On the checkride, give the key points and stop. Extra talking can open questions you don't need.</p>` : g.v === 'nail' && g.words <= g.target * 1.5 ? '<p class="brevity good">👌 <b>Short and clear.</b> That\'s exactly how to answer an examiner.</p>' : ''}
         ${comfort ? `<div class="comfort ${comfort.cls}"><span>Your comfort with this question</span><b>${comfort.label}</b><span class="hist">${hist.slice(-8).map(h => `<i title="${esc(RATING[h.v].label)}">${RATING[h.v].emoji}</i>`).join('')}</span></div>` : ''}
       </section>
       <section class="card">
@@ -1246,6 +1272,12 @@
     scenario(b) { depart(() => startSession(b.dataset.mid, 'scenario', { sid: b.dataset.sid, breathe: false }), b); },
     topics(b) { document.querySelectorAll('input[name="topic"]').forEach(c => { c.checked = b.dataset.on === '1'; }); },
     print() { window.print(); },
+    'voice-test'() { Speak.say('Class D airspace. I need two-way radio communication established before entering. VFR minimums are 3 miles, and 500 below, 1,000 above, and 2,000 horizontal from clouds.'); },
+    'voice-reset'() {
+      const S = Store.state.settings;
+      delete S.voiceName; delete S.voiceRate; delete S.voicePitch;
+      Store.save(); Speak.stop(); viewSettings(); toast('Voice reset to the default.');
+    },
     'save-name'() {
       Store.state.profile.name = $('#name').value.trim();
       Store.state.profile.welcomed = true;

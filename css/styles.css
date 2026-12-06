@@ -772,6 +772,14 @@ main.enter .grid > *:nth-child(n+5) { animation-delay: .26s; }
 .home-scen-list .scen-card .row .faint { margin-left: auto; font-size: .82rem; }
 @media (max-width: 860px) { .home-scen-list { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .home-scen-head { flex-direction: column; align-items: flex-start; } }
+.home-hold { margin-top: 22px; }
+.brevity { margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--warn-soft); color: var(--ink); font-size: .93rem; }
+.brevity.good { background: var(--ok-soft); }
+.field-label { display: block; font-weight: 700; margin: 10px 0 6px; }
+.slider-row { display: grid; grid-template-columns: 70px minmax(0, 1fr) 72px; align-items: center; gap: 12px; margin-top: 14px; max-width: 520px; }
+.slider-row label { font-weight: 700; }
+.slider-row input[type="range"] { width: 100%; accent-color: var(--primary); }
+.slider-row output { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink-soft); text-align: right; }
 .banner.compact { padding: 16px 20px; }
 .banner.compact h2 { font-size: 1.1rem; }
 .banner.compact p { margin-bottom: 0; }
