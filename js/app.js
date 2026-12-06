@@ -788,13 +788,32 @@
       <div class="route" aria-hidden="true"><span class="route-code from">${d.code}</span><span class="route-line"></span><span class="route-done" style="width:calc((100% - 68px) * ${p})"></span><span class="route-plane" style="left:calc(34px + (100% - 68px) * ${p})">${PLANE}</span><span class="route-code to">PASS</span></div>`;
   }
 
-  function briefDetails(sid) {
+  // During a scenario the briefing stays open next to the question (above it on a phone),
+  // so the pilot can look back at the aircraft, route, and weather while answering.
+  function briefPanel(sid) {
     const s = CTP.modules[session.mid].scenarios.find(x => x.id === sid);
     if (!s) return '';
-    return `<details class="card"><summary><strong>Scenario briefing:</strong> ${esc(s.title)}</summary>
-      <p style="margin-top:10px">${esc(s.brief)}</p>
+    return `<aside class="card brief-panel" aria-label="Scenario briefing">
+      <p class="eyebrow">Scenario briefing</p>
+      <h3>${esc(s.title)}</h3>
+      <p class="brief-text">${esc(s.brief)}</p>
       <div class="brief-grid"><div class="brief-item"><b>Aircraft</b>${esc(s.aircraft)}</div><div class="brief-item"><b>Route</b>${esc(s.route)}</div><div class="brief-item"><b>On board</b>${esc(s.people)}</div></div>
-      <div class="wx">${s.wx.map(esc).join('\n')}</div></details>`;
+      <p class="eyebrow" style="margin-bottom:6px">Weather &amp; notes</p>
+      <div class="wx">${s.wx.map(esc).join('\n')}</div>
+    </aside>`;
+  }
+
+  // Put the session's cards in one column and the briefing beside them.
+  function scenLayout() {
+    const panel = $('.brief-panel', app);
+    if (!panel) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'scen-layout';
+    const col = document.createElement('div');
+    col.className = 'scen-main';
+    [...app.children].filter(el => !el.matches('.strip, .route, .brief-panel')).forEach(el => col.appendChild(el));
+    wrap.append(col, panel);
+    app.appendChild(wrap);
   }
 
   function viewBreathing() {
@@ -896,7 +915,8 @@
             <button class="linkbtn" data-act="giveup" style="display:block;margin:10px auto 0">I don't know this one. Show me the answer</button>
           </div>`}
       </section>
-      ${it.scen ? briefDetails(it.scen) : ''}`;
+      ${it.scen ? briefPanel(it.scen) : ''}`;
+    scenLayout();
     if (think) startTick();
     else wireAnswer();
   }
@@ -1044,7 +1064,8 @@
         <div class="save-note" id="save-note" aria-live="polite"></div>
       </section>
       <div class="next-bar"><button class="btn big" data-act="next">${last ? 'Finish the flight' : 'Next question →'}</button></div>
-      ${it.scen ? briefDetails(it.scen) : ''}`;
+      ${it.scen ? briefPanel(it.scen) : ''}`;
+    scenLayout();
     if (session.autoSay) { session.autoSay = false; setTimeout(() => ACTIONS.say($('[data-act="say"]')), 250); }
 
     const ta = $('#notes');

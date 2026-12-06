@@ -780,6 +780,23 @@ main.enter .grid > *:nth-child(n+5) { animation-delay: .26s; }
 .slider-row label { font-weight: 700; }
 .slider-row input[type="range"] { width: 100%; accent-color: var(--primary); }
 .slider-row output { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink-soft); text-align: right; }
+/* Scenario briefing stays open beside the question */
+main:has(.scen-layout) { max-width: 1200px; }
+.scen-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
+.scen-main { min-width: 0; }
+.brief-panel { position: sticky; top: 78px; max-height: calc(100vh - 96px); overflow: auto; margin: 0; padding: 18px; border-top: 4px solid var(--accent); }
+.brief-panel .eyebrow { margin-bottom: 4px; }
+.brief-panel h3 { margin: 0 0 8px; font-size: 1.1rem; }
+.brief-text { margin: 0 0 4px; font-size: .95rem; }
+.brief-panel .brief-grid { grid-template-columns: 1fr; gap: 8px; margin: 10px 0 12px; }
+.brief-panel .brief-item { font-size: .9rem; padding: 8px 10px; }
+.brief-panel .wx { font-size: .78rem; margin: 0; }
+@media (max-width: 900px) {
+  .scen-layout { grid-template-columns: 1fr; gap: 0; }
+  .brief-panel { position: static; max-height: none; order: -1; margin-bottom: 14px; }
+  .brief-panel .brief-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .brief-panel .wx { max-height: 132px; overflow: auto; }
+}
 .banner.compact { padding: 16px 20px; }
 .banner.compact h2 { font-size: 1.1rem; }
 .banner.compact p { margin-bottom: 0; }
