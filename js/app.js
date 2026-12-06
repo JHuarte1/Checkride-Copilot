@@ -886,6 +886,66 @@
     num.textContent = Math.ceil(session.remaining);
   }
 
+  // ---------- hints: point to where the answer lives, without giving it away
+  const CFR_PARTS = {
+    1: 'definitions and abbreviations', 21: 'aircraft certification', 43: 'maintenance and preventive maintenance',
+    61: 'pilot and instructor certificates', 65: 'mechanic and other airmen certificates', 71: 'airspace designations',
+    91: 'general operating and flight rules', 93: 'special air traffic rules', 97: 'instrument approach procedures',
+    105: 'parachute operations', 119: 'air carrier and commercial operators', 136: 'commercial air tours',
+    830: 'NTSB accident and incident reporting', 1552: 'TSA flight school security'
+  };
+  const BOOKS = [
+    [/^PHAK\b/i, 'the Pilot\'s Handbook of Aeronautical Knowledge'],
+    [/^AFH\b/i, 'the Airplane Flying Handbook'],
+    [/^IFH\b/i, 'the Instrument Flying Handbook'],
+    [/^AIH\b|Aviation Instructor/i, 'the Aviation Instructor\'s Handbook'],
+    [/^POH\b/i, 'your airplane\'s POH'],
+    [/\bTAC\b/i, 'the Terminal Area Chart (TAC) and its legend'],
+    [/^Pilot\/Controller Glossary/i, 'the Pilot/Controller Glossary at the back of the AIM'],
+    [/ACS\b/i, 'the Airman Certification Standards'],
+    [/^Risk Management/i, 'the Risk Management Handbook'],
+    [/^Aircraft Weight/i, 'the Weight and Balance Handbook'],
+    [/^Chart Supplement/i, 'the Chart Supplement'],
+    [/^Terminal Procedures|^TPP\b/i, 'the Terminal Procedures Publication (approach plates)']
+  ];
+  function hintPart(r) {
+    r = r.trim();
+    let m = r.match(/^(14|49) CFR (.+)/);
+    if (m) {
+      const secs = m[2];
+      const parts = [...new Set((secs.match(/\b\d+(?=\.)/g) || [secs.match(/^\d+/)?.[0]]).filter(Boolean).map(Number))];
+      const named = parts.map(n => `Part ${n}${CFR_PARTS[n] ? ` (${CFR_PARTS[n]})` : ''}`);
+      const many = /[,–-]/.test(secs);
+      return `the regulations, ${m[1]} CFR ${named.join(' and ')}. Look at ${secs.includes('.') ? (many ? 'sections ' : 'section ') + secs : 'that part'}.`;
+    }
+    m = r.match(/^AIM ([\d-]+)/);
+    if (m) {
+      const [c, sct, para] = m[1].split('-');
+      return `the AIM, Chapter ${c}${sct ? `, Section ${sct}` : ''}${para ? `, paragraph ${m[1]}` : ''}.`;
+    }
+    m = r.match(/^AC ([\d-]+[A-Z]?)/);
+    if (m) return `Advisory Circular ${m[1]}, which you can find on faa.gov.`;
+    for (const [re, name] of BOOKS) if (re.test(r)) {
+      const ch = r.match(/Ch\. ?([\d, ]*\d)/), sec = r.match(/Section (\d+)/);
+      const chs = ch ? ch[1].split(/,\s*/) : [];
+      return `${name}${chs.length ? `, Chapter${chs.length > 1 ? 's' : ''} ${chs.join(' and ')}` : sec ? `, Section ${sec[1]}` : ''}.`;
+    }
+    return `${r}.`;
+  }
+  function hintFor(q) {
+    const parts = String(q.r || '').split(';').map(x => x.trim()).filter(Boolean);
+    const where = parts.length ? parts.map(hintPart) : ['your FAR/AIM and the FAA handbooks.'];
+    const n = q.k.length;
+    return `<div class="hint-box" role="note">
+      <p class="eyebrow">💡 Hint: where to find it</p>
+      <ul>${where.map(w => `<li>Check ${esc(w)}</li>`).join('')}</ul>
+      <p class="faint">The examiner wants to hear about ${n} key point${n > 1 ? 's' : ''}. Topic: ${esc(q.t)}.</p>
+    </div>`;
+  }
+  function hintSlot(it) {
+    return `<div class="hint-slot">${it.hinted ? hintFor(it.q) : '<button class="linkbtn hint-btn" data-act="hint">💡 Need a hint? See where to find the answer</button>'}</div>`;
+  }
+
   function viewQuestion(it) {
     const q = it.q;
     const think = session.phase === 'think';
@@ -897,6 +957,7 @@
         <div class="qtopic"><span class="pill new">${esc(q.t)}</span>${q.d === 'hard' ? '<span class="pill hard">Deep dive</span>' : ''}</div>
         <p class="examiner">The examiner asks:</p>
         <h1 class="qtext">${esc(q.q)}</h1>
+        ${hintSlot(it)}
         ${think ? `
           <div class="gauge-wrap">${gaugeSvg()}</div>
           <p class="encourage">${esc(session.encourage)}</p>
@@ -1051,7 +1112,7 @@
         <ul class="keypoints graded">${q.k.map((k, i) => `<li class="${g.hits[i] ? 'hit' : 'miss'}"><span class="mark" aria-label="${g.hits[i] ? 'You said this' : 'Missed'}">${g.hits[i] ? '✓' : '✗'}</span><span>${esc(k)}</span></li>`).join('')}</ul>
         ${q.s ? `<details class="full-answer"><summary>Full checkride answer</summary><p class="answer">${esc(q.a)}</p></details>` : ''}
         ${g.answer ? `<details class="full-answer"><summary>What you said</summary><p class="said">${esc(g.answer)}</p></details>` : ''}
-        <p style="margin-top:12px"><span class="ref">📖 ${esc(q.r)}</span></p>
+        <p style="margin-top:12px"><span class="ref">📖 ${esc(q.r)}</span>${it.hinted ? ' <span class="faint">You used a hint on this one.</span>' : ''}</p>
       </section>
       <section class="card">
         <h3>🎙️ Your recordings</h3>
@@ -1235,6 +1296,13 @@
     ready() { toSpeak(); },
     async reveal() { await gradeAnswer(false); },
     async giveup() { await gradeAnswer(true); },
+    hint() {
+      const it = current();
+      if (!it || !it.q) return;
+      it.hinted = true;
+      const slot = $('.hint-slot');
+      if (slot) slot.innerHTML = hintFor(it.q);
+    },
     type() { Listen.stop(); session.typing = true; renderSession(); },
     'use-mic'() { session.typing = false; session.micBlocked = false; startListening(); renderSession(); },
     'mic-pause'() { Listen.stop(); refreshAnswerHead(); },
