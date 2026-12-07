@@ -797,6 +797,16 @@ main:has(.scen-layout) { max-width: 1200px; }
   .brief-panel .brief-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .brief-panel .wx { max-height: 132px; overflow: auto; }
 }
+/* ---------- Story card (top of home) */
+.story{border-top:4px solid var(--accent);margin-bottom:8px}
+.story > .eyebrow{margin:0 0 12px}
+.story-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.story-item{background:var(--accent-soft);border-radius:12px;padding:14px 16px}
+.story-item h3{margin:6px 0 4px;font-size:1.02rem}
+.story-item p{margin:0;color:var(--ink-soft);line-height:1.5}
+.story-i{font-size:1.4rem}
+@media (max-width:760px){.story-grid{grid-template-columns:1fr}}
+
 /* ---------- Hint */
 .hint-slot{text-align:center;margin:-4px 0 14px}
 .hint-btn{font-size:.95rem}
