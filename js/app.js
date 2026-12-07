@@ -213,10 +213,23 @@
   }
 
   // ---------- home: a focused dashboard for the pilot's own checkride
+  // The story behind the site, shown first on the home page.
+  const STORY = [
+    ['😬', 'The problem', 'Pilots getting past their checkride nerves.'],
+    ['🧭', 'How I found it', 'As a pilot myself, I understand how stressful it can be going into a checkride. This is why I decided to make this site.'],
+    ['✅', 'What "fixed" looks like', 'I sent the website to my current flight instructor and had him test it out. Besides a few tweaks, he is confident that it will be a great way to help pilots get over their checkride nerves.']
+  ];
+  function storyCard() {
+    return `<section class="card story" aria-labelledby="story-h">
+      <p class="eyebrow" id="story-h">Why Cleared to Pass exists</p>
+      <div class="story-grid">${STORY.map(([i, t, x]) => `<div class="story-item"><span class="story-i" aria-hidden="true">${i}</span><h3>${t}</h3><p>${x}</p></div>`).join('')}</div>
+    </section>`;
+  }
+
   function viewHome() {
     const mid = goalId();
     if (!mid) {
-      app.innerHTML = `<section class="hero"><p class="eyebrow">Welcome aboard</p><h1>Let's set up<br><span>your checkride.</span></h1></section>`;
+      app.innerHTML = storyCard() + `<section class="hero"><p class="eyebrow">Welcome aboard</p><h1>Let's set up<br><span>your checkride.</span></h1></section>`;
       return;
     }
     const S = Store.state, st = Store.status(mid), d = st.def, m = st.m;
@@ -234,7 +247,7 @@
         ? `<div class="stat good"><b>Unlocked</b><small>Mock Oral is ready</small></div>`
         : `<div class="stat accent"><b data-count="${toMock}">0</b><small>points to the Mock Oral</small></div>`;
 
-    app.innerHTML = `
+    app.innerHTML = storyCard() + `
       <section class="hero home-hero">
         <p class="eyebrow">${greet}, ${esc(S.profile.name || 'Captain')}</p>
         <h1>Your road to the<br><span>${esc(d.name)} checkride</span></h1>
