@@ -216,7 +216,7 @@
   // The story behind the site, shown first on the home page.
   const NO_ENTRY = '<svg class="no-entry" viewBox="0 0 60 44" role="img" aria-label="No entry airport sign"><rect x="1" y="1" width="58" height="42" rx="3" fill="#c62828" stroke="#1a1a1a" stroke-width="2"/><circle cx="30" cy="22" r="14" fill="none" stroke="#fff" stroke-width="4.5"/><rect x="17" y="19" width="26" height="6" fill="#fff"/></svg>';
   const STORY = [
-    [NO_ENTRY, 'The problem', 'As a pilot, I\'ve seen and felt firsthand how nerve-racking it is to walk into a checkride. It\'s one of the biggest moments of your flying life, and you don\'t want to blow it. But the vast majority of pilots are ready to crush their checkride. They just have to get past the nerves.'],
+    [NO_ENTRY, 'The problem', 'As a pilot, I\'ve seen and felt firsthand how nerve-racking it is to walk into a checkride. It\'s one of the biggest moments of your life, and you don\'t want to blow it. But the vast majority of pilots are ready to crush their checkride. They just have to get past the nerves.'],
     ['🧭', 'How I found it', 'I\'ve taken two checkrides myself and felt the weight of the pressure going into each one. That\'s why I created Checkride Copilot. I\'m confident it will help pilots get past their nerves and excel on their checkride.'],
     ['✅', 'What "fixed" looks like', 'I worked with my current flight instructor to build a site that truly helps pilots. With his help, Checkride Copilot puts you in a checkride scenario where you talk it out as if you\'re sitting across from the examiner. You can also practice the questions you\'ll be asked on your checkride.']
   ];
