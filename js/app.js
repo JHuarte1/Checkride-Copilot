@@ -1,4 +1,4 @@
-// Cleared to Pass: views, practice sessions, and navigation.
+// Checkride Copilot: views, practice sessions, and navigation.
 (function () {
   'use strict';
 
@@ -214,15 +214,16 @@
 
   // ---------- home: a focused dashboard for the pilot's own checkride
   // The story behind the site, shown first on the home page.
+  const NO_ENTRY = '<svg class="no-entry" viewBox="0 0 60 44" role="img" aria-label="No entry airport sign"><rect x="1" y="1" width="58" height="42" rx="3" fill="#c62828" stroke="#1a1a1a" stroke-width="2"/><circle cx="30" cy="22" r="14" fill="none" stroke="#fff" stroke-width="4.5"/><rect x="17" y="19" width="26" height="6" fill="#fff"/></svg>';
   const STORY = [
-    ['😬', 'The problem', 'Pilots getting past their checkride nerves.'],
-    ['🧭', 'How I found it', 'As a pilot myself, I understand how stressful it can be going into a checkride. This is why I decided to make this site.'],
-    ['✅', 'What "fixed" looks like', 'I sent the website to my current flight instructor and had him test it out. Besides a few tweaks, he is confident that it will be a great way to help pilots get over their checkride nerves.']
+    [NO_ENTRY, 'The problem', 'As a pilot, I\'ve seen and felt firsthand how nerve-racking it is to walk into a checkride. It\'s one of the biggest moments of your flying life, and you don\'t want to blow it. But the vast majority of pilots are ready to crush their checkride. They just have to get past the nerves.'],
+    ['🧭', 'How I found it', 'I\'ve taken two checkrides myself and felt the weight of the pressure going into each one. That\'s why I created Checkride Copilot. I\'m confident it will help pilots get past their nerves and excel on their checkride.'],
+    ['✅', 'What "fixed" looks like', 'I worked with my current flight instructor to build a site that truly helps pilots. With his help, Checkride Copilot puts you in a checkride scenario where you talk it out as if you\'re sitting across from the examiner. You can also practice the questions you\'ll be asked on your checkride.']
   ];
   function storyCard() {
     return `<section class="card story" aria-labelledby="story-h">
-      <p class="eyebrow" id="story-h">Why Cleared to Pass exists</p>
-      <div class="story-grid">${STORY.map(([i, t, x]) => `<div class="story-item"><span class="story-i" aria-hidden="true">${i}</span><h3>${t}</h3><p>${x}</p></div>`).join('')}</div>
+      <p class="eyebrow" id="story-h">Why Checkride Copilot exists</p>
+      <div class="story-grid">${STORY.map(([i, t, x]) => `<div class="story-item"><span class="story-i"${i.startsWith('<svg') ? '' : ' aria-hidden="true"'}>${i}</span><h3>${t}</h3><p>${x}</p></div>`).join('')}</div>
     </section>`;
   }
 
@@ -298,7 +299,7 @@
       ${homeScenarios(mid, st)}
       <section class="banner hold compact home-hold">
         <h2><span class="sign-hold">HOLD SHORT</span> means back to the books</h2>
-        <p>Cleared to Pass helps you <strong>say</strong> what you already know. If you're on Hold Short, go back to your study materials and your CFI first, then come back here to practice.</p>
+        <p>Checkride Copilot helps you <strong>say</strong> what you already know. If you're on Hold Short, go back to your study materials and your CFI first, then come back here to practice.</p>
       </section>`;
     countUp(app);
   }
@@ -522,14 +523,14 @@
       <a class="back no-print" href="#/m/${mid}">← ${esc(d.name)}</a>
       <div class="cert">
         <div class="wings" aria-hidden="true">🪽 ✈️ 🪽</div>
-        <p class="eyebrow" style="color:#b0821f">Cleared to Pass · Confidence Sign-off</p>
+        <p class="eyebrow" style="color:#b0821f">Checkride Copilot · Confidence Sign-off</p>
         <h1>${esc(d.name)} Oral Readiness</h1>
         <p>This recognizes that</p>
         <div class="name">${esc(name)}</div>
         <p>has practiced the ${esc(d.name)} oral exam out loud, mastered ${st.mastered} of ${d.questions.length} questions,<br>flown all ${d.scenarios.length} checkride scenarios, and passed a full Mock Oral.<br><strong>The knowledge is there, along with the confidence to share it.</strong></p>
         <div class="cert-stats"><span>POINTS ${fmt(st.m.points)}</span><span>MOCK ORAL ${pct(st.bestMock)}%</span><span>PRACTICE ${hours} HRS</span><span>${esc(fmtDate(st.m.readyOn || Store.today()))}</span></div>
         <div class="cleared">Cleared for the oral</div>
-        <div class="sig"><div>${esc(name)}, Pilot</div><div>Cleared to Pass</div></div>
+        <div class="sig"><div>${esc(name)}, Pilot</div><div>Checkride Copilot</div></div>
         <p class="disclaimer">This is a personal confidence milestone, not an FAA endorsement. Your practical test endorsement under 14 CFR 61.39 comes from your authorized instructor.</p>
       </div>
       <div class="row no-print"><button class="btn gold" data-act="print">Print or save as PDF</button>${S.profile.name ? '' : '<a class="btn ghost" href="#/settings">Add your name</a>'}</div>`;
@@ -587,7 +588,7 @@
       </section>
       <section class="card disclaimer">
         <h2>Disclaimer</h2>
-        <p>Cleared to Pass is a confidence tool for practicing oral exam answers out loud. It doesn't replace your study materials, ground school, or your instructor. Answers are written from the FARs, AIM, and FAA handbooks, but regulations change, so always verify answers against current FAA regulations and publications.</p>
+        <p>Checkride Copilot is a confidence tool for practicing oral exam answers out loud. It doesn't replace your study materials, ground school, or your instructor. Answers are written from the FARs, AIM, and FAA handbooks, but regulations change, so always verify answers against current FAA regulations and publications.</p>
         <p>Grading is automatic: your spoken or typed answer is checked against the key points an examiner wants to hear. It's a practice score, not a judgment of your knowledge. The charts and instrument pictures are drawn for training and are not for navigation. The sign-off is a personal milestone, not an FAA endorsement.</p>
         <p class="faint" style="margin:0">Speech-to-text uses your browser's built-in speech recognition. Some browsers (like Chrome) send the audio to their own speech service to turn it into text. Saved recordings stay on this device.</p>
       </section>`;
@@ -636,18 +637,18 @@
       <a class="back" href="#/">← Home</a>
       <section class="about-hero">
         <div class="about-mark" aria-hidden="true">${PLANE}</div>
-        <p class="eyebrow">About Cleared to Pass</p>
+        <p class="eyebrow">About Checkride Copilot</p>
         <h1>Built by a pilot who knows<br><span>the checkride nerves.</span></h1>
       </section>
       <section class="card about">
         <h2>Meet Jack</h2>
-        <p>Cleared to Pass was created by Jack, an instrument-rated pilot who loves everything about aviation: the planning, the radios, the weather, the approaches, and the feeling of the wheels leaving the runway. He built this site for one reason: to help other pilots get past their checkride nerves and walk into the oral feeling calm and ready.</p>
-        <p>Jack uses Cleared to Pass himself to prepare for his own checkrides. Every feature here started as something he wanted for his own study: a timer to think before answering, a way to practice out loud instead of just reading, honest grading, and charts that look like the real ones you'll use on the day.</p>
+        <p>Checkride Copilot was created by Jack, an instrument-rated pilot who loves everything about aviation: the planning, the radios, the weather, the approaches, and the feeling of the wheels leaving the runway. He built this site for one reason: to help other pilots get past their checkride nerves and walk into the oral feeling calm and ready.</p>
+        <p>Jack uses Checkride Copilot himself to prepare for his own checkrides. Every feature here started as something he wanted for his own study: a timer to think before answering, a way to practice out loud instead of just reading, honest grading, and charts that look like the real ones you'll use on the day.</p>
       </section>
       <section class="card about">
         <h2>Why practicing out loud matters</h2>
         <p>Most pilots know far more than they can say under pressure. You can read a regulation ten times and still freeze when an examiner asks about it across the table. The oral isn't only a test of what you know. It's a test of whether you can explain it clearly while you're nervous.</p>
-        <p>The fix is practice that feels like the real thing. When you've already said an answer out loud dozens of times, the words are there when you need them. That's what Cleared to Pass is for: turning the knowledge you've already studied into answers you can say with confidence.</p>
+        <p>The fix is practice that feels like the real thing. When you've already said an answer out loud dozens of times, the words are there when you need them. That's what Checkride Copilot is for: turning the knowledge you've already studied into answers you can say with confidence.</p>
       </section>
       <section class="card about">
         <h2>What Jack believes</h2>
@@ -1102,7 +1103,7 @@
         <div class="grade-top">
           <div class="grade-badge" aria-hidden="true">${R.emoji}</div>
           <div class="grade-main">
-            <p class="eyebrow">Graded by Cleared to Pass</p>
+            <p class="eyebrow">Graded by Checkride Copilot</p>
             <h2>${g.skipped ? 'Let\'s learn this one' : R.label}</h2>
             <p class="muted" style="margin:0">${g.skipped ? 'No problem. Listen to the answer, then look it up in the reference.' : `You covered <b>${g.covered} of ${g.total}</b> key points the examiner wants to hear.`}</p>
           </div>
@@ -1390,7 +1391,7 @@
       const blob = new Blob([Store.exportData()], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `cleared-to-pass-backup-${Store.today()}.json`;
+      a.download = `checkride-copilot-backup-${Store.today()}.json`;
       document.body.appendChild(a);
       a.click();
       setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
