@@ -1,7 +1,7 @@
-# Cleared to Pass ✈️
+# Checkride Copilot ✈️
 
 A calm practice space for pilots getting ready for the **oral portion of their checkride**.
-You've done the work. Cleared to Pass helps you practice *saying it* so you walk in confident.
+You've done the work. Checkride Copilot helps you practice *saying it* so you walk in confident.
 
 ## Your checkride
 When a pilot creates their profile, they enter their name and **choose the checkride they're working toward**. That checkride and the ones before it are unlocked, and the rest stay locked to keep things focused:
@@ -90,7 +90,7 @@ It's a static site with no build step and no server. Open `index.html` in a brow
 (Voice recording needs HTTPS, which GitHub Pages provides.)
 
 ## About and disclaimer
-The **About** page tells the story of Jack, the instrument-rated pilot who built Cleared to Pass. The disclaimer lives at the bottom of **Settings**; there's no footer on every page.
+The **About** page tells the story of Jack, the instrument-rated pilot who built Checkride Copilot. The disclaimer lives at the bottom of **Settings**; there's no footer on every page.
 
 ## Adding questions
 Questions live in `data/*.js`: one file per certificate, plus `data/*-more.js` (added with `CTP.addQuestions`) and `data/simple-*.js` (simple spoken answers, added with `CTP.addSimple`). Add an entry to `questions`:
