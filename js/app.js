@@ -526,7 +526,7 @@
   function viewSettings() {
     const S = Store.state;
     app.innerHTML = `
-      <a class="back" href="#/">← Home</a>
+      <div class="row deck-row"><a class="back" href="#/">← Home</a><a class="btn gold deck-btn" href="presentation/index.html">📽️ Back to slide deck</a></div>
       <div class="page-title"><h1>Settings</h1></div>
       <section class="card">
         <h2>Your name</h2>

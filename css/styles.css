@@ -797,6 +797,10 @@ main:has(.scen-layout) { max-width: 1200px; }
   .brief-panel .brief-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .brief-panel .wx { max-height: 132px; overflow: auto; }
 }
+/* ---------- Settings: back to the presentation */
+.deck-row{justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.deck-row .back{margin:0}
+
 /* ---------- Hint */
 .hint-slot{text-align:center;margin:-4px 0 14px}
 .hint-btn{font-size:.95rem}
