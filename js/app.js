@@ -213,24 +213,10 @@
   }
 
   // ---------- home: a focused dashboard for the pilot's own checkride
-  // The story behind the site, shown first on the home page.
-  const NO_ENTRY = '<svg class="no-entry" viewBox="0 0 60 44" role="img" aria-label="No entry airport sign"><rect x="1" y="1" width="58" height="42" rx="3" fill="#c62828" stroke="#1a1a1a" stroke-width="2"/><circle cx="30" cy="22" r="14" fill="none" stroke="#fff" stroke-width="4.5"/><rect x="17" y="19" width="26" height="6" fill="#fff"/></svg>';
-  const STORY = [
-    [NO_ENTRY, 'The problem', 'As a pilot, I\'ve seen and felt firsthand how nerve-racking it is to walk into a checkride. It\'s one of the biggest moments of your life, and you don\'t want to blow it. But the vast majority of pilots are ready to crush their checkride. They just have to get past the nerves.'],
-    ['🧭', 'How I found it', 'I\'ve taken two checkrides myself and felt the weight of the pressure going into each one. That\'s why I created Checkride Copilot. I\'m confident it will help pilots get past their nerves and excel on their checkride.'],
-    ['✅', 'What "fixed" looks like', 'I worked with my current flight instructor to build a site that truly helps pilots. With his help, Checkride Copilot puts you in a checkride scenario where you talk it out as if you\'re sitting across from the examiner. You can also practice the questions you\'ll be asked on your checkride.']
-  ];
-  function storyCard() {
-    return `<section class="card story" aria-labelledby="story-h">
-      <p class="eyebrow" id="story-h">Why Checkride Copilot exists</p>
-      <div class="story-grid">${STORY.map(([i, t, x]) => `<div class="story-item"><span class="story-i"${i.startsWith('<svg') ? '' : ' aria-hidden="true"'}>${i}</span><h3>${t}</h3><p>${x}</p></div>`).join('')}</div>
-    </section>`;
-  }
-
   function viewHome() {
     const mid = goalId();
     if (!mid) {
-      app.innerHTML = storyCard() + `<section class="hero"><p class="eyebrow">Welcome aboard</p><h1>Let's set up<br><span>your checkride.</span></h1></section>`;
+      app.innerHTML = `<section class="hero"><p class="eyebrow">Welcome aboard</p><h1>Let's set up<br><span>your checkride.</span></h1></section>`;
       return;
     }
     const S = Store.state, st = Store.status(mid), d = st.def, m = st.m;
@@ -248,7 +234,7 @@
         ? `<div class="stat good"><b>Unlocked</b><small>Mock Oral is ready</small></div>`
         : `<div class="stat accent"><b data-count="${toMock}">0</b><small>points to the Mock Oral</small></div>`;
 
-    app.innerHTML = storyCard() + `
+    app.innerHTML = `
       <section class="hero home-hero">
         <p class="eyebrow">${greet}, ${esc(S.profile.name || 'Captain')}</p>
         <h1>Your road to the<br><span>${esc(d.name)} checkride</span></h1>
