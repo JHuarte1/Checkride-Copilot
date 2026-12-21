@@ -294,11 +294,11 @@
   function studyListHtml(st) {
     const weak = st.topicStats.filter(t => t.weak);
     const uncovered = st.topicStats.filter(t => t.cov < REQ.coverage).map(t => t.t);
-    if (!st.practiced) return '<p><strong>Where to start:</strong> fly a 10-question practice flight to see where you stand. Anything graded "Needs work" will show up here with the reference to study.</p>';
+    if (!st.practiced) return '<p><strong>Where to start:</strong> fly a 10-question practice flight to see where you stand. Anything graded "Review this one" will show up here with the reference to study.</p>';
     let html = '';
     if (weak.length) {
       html += '<p><strong>Study these before practicing them again:</strong></p><ul class="study-list">' +
-        weak.map(t => `<li><strong>${esc(t.t)}</strong>${t.needs ? `: ${t.needs} question${t.needs > 1 ? 's' : ''} graded "Needs work"` : ': scores are low'}${t.refs.length ? `<br><span class="ref">📖 ${t.refs.map(esc).join(' · ')}</span>` : ''}</li>`).join('') + '</ul>';
+        weak.map(t => `<li><strong>${esc(t.t)}</strong>${t.needs ? `: ${t.needs} question${t.needs > 1 ? 's' : ''} graded "Review this one"` : ': scores are low'}${t.refs.length ? `<br><span class="ref">📖 ${t.refs.map(esc).join(' · ')}</span>` : ''}</li>`).join('') + '</ul>';
     }
     if (uncovered.length) html += `<p class="faint" style="margin-top:10px">Not practiced enough yet: ${uncovered.map(esc).join(', ')}.</p>`;
     if (st.weakDrills.length) html += `<p style="margin-top:10px"><strong>Visuals to review:</strong> ${st.weakDrills.map(k => `<a href="#/m/${st.def.id}/drills/${k}">${esc(Drills.TYPES[k].name)}</a>`).join(', ')}. Review them in the FAA Chart User's Guide, the AIM, or the Instrument Flying Handbook, then try again.</p>`;
@@ -317,7 +317,7 @@
       ${st.refresher ? `<section class="banner note"><h2>⏱️ Quick refresher recommended</h2><p>It's been ${Store.daysSince(m.last)} days since you practiced. Your sign-off stands, but a quick 10-question warm-up before your ride will keep it fresh.</p><button class="btn" data-act="warmup" data-mid="${mid}">10-question warm-up</button></section>` : ''}` : `
       <section class="banner hold">
         <h2><span class="sign-hold">HOLD SHORT</span> Not checkride ready yet</h2>
-        <p>${m.points === 0 ? 'You\'re just getting started, and that\'s fine.' : 'You\'re making progress.'} Being honest about readiness is what makes the sign-off mean something. <strong>If questions keep coming up "Needs work," go back to your study materials and your CFI first</strong>, then come back to practice saying it.</p>
+        <p>${m.points === 0 ? 'You\'re just getting started, and that\'s fine.' : 'You\'re making progress.'} Being honest about readiness is what makes the sign-off mean something. <strong>If questions keep coming up "Review this one," go back to your study materials and your CFI first</strong>, then come back to practice saying it.</p>
         ${studyListHtml(st)}
       </section>`;
 
@@ -333,7 +333,7 @@
         <a class="tile" href="#/m/${mid}/practice"><span class="t-icon">✈️</span><strong>Practice</strong><small>Shuffled questions with a think timer</small></a>
         <a class="tile" href="#/m/${mid}/drills"><span class="t-icon">🧭</span><strong>Visual drills</strong><small>VORs, charts, signs${mid === 'instrument' ? ', holds, plates' : ''}, and instruments</small></a>
         <a class="tile" href="#/m/${mid}/scenarios"><span class="t-icon">🗺️</span><strong>Checkride scenarios</strong><small>${st.scenDone} of ${d.scenarios.length} complete</small></a>
-        <button class="tile" data-act="review" data-mid="${mid}" ${review ? '' : 'aria-disabled="true"'}><span class="t-icon">🔁</span><strong>Review pattern</strong><small>${review ? `${review} question${review > 1 ? 's' : ''} graded "Needs work"` : 'Nothing to review right now'}</small></button>
+        <button class="tile" data-act="review" data-mid="${mid}" ${review ? '' : 'aria-disabled="true"'}><span class="t-icon">🔁</span><strong>Review pattern</strong><small>${review ? `${review} question${review > 1 ? 's' : ''} graded "Review this one"` : 'Nothing to review right now'}</small></button>
         <button class="tile" data-act="mock" data-mid="${mid}" ${st.mockUnlocked ? '' : 'aria-disabled="true"'}><span class="t-icon">📋</span><strong>Mock Oral</strong><small>${st.mockUnlocked ? `${REQ.mockSize} questions + 1 scenario, no topic filter` : `🔒 Unlocks at ${fmt(Math.round(d.goal * REQ.mockUnlock))} points`}</small></button>
       </div>
       <section class="card">
@@ -358,9 +358,9 @@
         <h2>How points work</h2>
         <p class="faint">Rating points count once per question per day, so steady practice beats cramming.</p>
         <div class="how-steps">
-          <div><b>😌 +${RATING.nail.pts}</b>Nailed it</div>
-          <div><b>🙂 +${RATING.mostly.pts}</b>Mostly</div>
-          <div><b>😬 +${RATING.needs.pts}</b>Needs work (practice still counts)</div>
+          <div><b>✅ +${RATING.nail.pts}</b>Satisfactory</div>
+          <div><b>👍 +${RATING.mostly.pts}</b>Close, with a pointer</div>
+          <div><b>📖 +${RATING.needs.pts}</b>Review this one (practice still counts)</div>
           <div><b>🎙️ +${BONUS.record}</b>Record your answer</div>
           <div><b>✍️ +${BONUS.notes}</b>Write it in your own words</div>
           <div><b>🗺️ +${BONUS.scenarioFirst}</b>Complete a scenario</div>
@@ -722,7 +722,7 @@
     if (kind === 'practice') {
       let pool = shuffle(d.questions.filter(q => !opts.topics || opts.topics.includes(q.t)));
       if (opts.smart) {
-        // Continue practicing: new questions and ones graded "Needs work" come first.
+        // Continue practicing: new questions and ones graded "Review this one" come first.
         const rank = q => { const r = Store.history(mid, q.id); if (!r.length) return 0; const v = r[r.length - 1].v; return v === 'needs' ? 0.5 : v === 'mostly' ? 1 : 2; };
         pool = pool.map(q => [rank(q) + Math.random() * 0.9, q]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
       }
@@ -1074,6 +1074,19 @@
     }
   }
 
+  // A DPE's debrief: accept what's right, then give a pointer or two toward the best answer.
+  function debrief(q, g) {
+    if (g.skipped) return '';
+    const lower = m => /^[A-Z][a-z]/.test(m) ? m[0].toLowerCase() + m.slice(1) : m;   // keep NOTAMs, VOR, etc.
+    const missed = (g.missed || q.k.filter((_, i) => !g.hits[i])).slice(0, 2).map(m => `<b>${esc(lower(m))}</b>`);
+    const list = missed.join(' and ');
+    let say;
+    if (g.v === 'nail') say = missed.length ? `That's satisfactory. To make it your best answer, also mention ${list}.` : 'That\'s exactly what an examiner wants to hear: correct and to the point.';
+    else if (g.v === 'mostly') say = `You've got the right idea. I'd just add ${list}. The simple answer below shows a clean way to say it.`;
+    else say = `No problem, this one trips up a lot of pilots. The key thing to remember: <b>${esc(q.k[0])}</b>. Read it in ${esc(q.r)} and it'll stick next time.`;
+    return `<div class="debrief"><p class="eyebrow">🎙️ Examiner's debrief</p><p>${say}</p></div>`;
+  }
+
   function viewReveal(it) {
     const q = it.q, mid = session.mid, g = session.graded;
     const notes = Store.getNotes(mid, q.id);
@@ -1091,10 +1104,11 @@
           <div class="grade-main">
             <p class="eyebrow">Graded by Checkride Copilot</p>
             <h2>${g.skipped ? 'Let\'s learn this one' : R.label}</h2>
-            <p class="muted" style="margin:0">${g.skipped ? 'No problem. Listen to the answer, then look it up in the reference.' : `You covered <b>${g.covered} of ${g.total}</b> key points the examiner wants to hear.`}</p>
+            <p class="muted" style="margin:0">${g.skipped ? 'No problem. Listen to the answer, then look it up in the reference.' : g.v === 'nail' ? 'An examiner would accept this answer.' : g.v === 'mostly' ? 'Right idea. The examiner would just add a pointer.' : 'An examiner would talk this one through with you.'}</p>
           </div>
           <div class="grade-pts">${g.pts ? `+${g.pts}<small>pts</small>` : '<small>points already<br>counted today</small>'}</div>
         </div>
+        ${debrief(q, g)}
         <div class="meter" role="img" aria-label="${pct(g.score)}% of key points covered"><span style="--w:${pct(g.score)}%"></span><i style="left:${pct(g.mostlyAt || Grader.MOSTLY)}%"></i><i style="left:${pct(g.nailAt || Grader.NAIL)}%"></i></div>
         ${g.skipped ? '' : g.long ? `<p class="brevity">✂️ <b>Say less.</b> You used about ${g.words} words. The simple answer is ${g.target}. On the checkride, give the key points and stop. Extra talking can open questions you don't need.</p>` : g.v === 'nail' && g.words <= g.target * 1.5 ? '<p class="brevity good">👌 <b>Short and clear.</b> That\'s exactly how to answer an examiner.</p>' : ''}
         ${comfort ? `<div class="comfort ${comfort.cls}"><span>Your comfort with this question</span><b>${comfort.label}</b><span class="hist">${hist.slice(-8).map(h => `<i title="${esc(RATING[h.v].label)}">${RATING[h.v].emoji}</i>`).join('')}</span></div>` : ''}
@@ -1108,8 +1122,8 @@
           </div>
           <p class="simple">${esc(simple)}</p>
         </div>
-        <h3>Key points</h3>
-        <ul class="keypoints graded">${q.k.map((k, i) => `<li class="${g.hits[i] ? 'hit' : 'miss'}"><span class="mark" aria-label="${g.hits[i] ? 'You said this' : 'Missed'}">${g.hits[i] ? '✓' : '✗'}</span><span>${esc(k)}</span></li>`).join('')}</ul>
+        <h3>Key points <small class="kp-legend">✓ you said it · + could add</small></h3>
+        <ul class="keypoints graded">${q.k.map((k, i) => `<li class="${g.hits[i] ? 'hit' : 'miss'}"><span class="mark" aria-label="${g.hits[i] ? 'You said this' : 'Could add'}">${g.hits[i] ? '✓' : '+'}</span><span>${esc(k)}</span></li>`).join('')}</ul>
         ${q.s ? `<details class="full-answer"><summary>Full checkride answer</summary><p class="answer">${esc(q.a)}</p></details>` : ''}
         ${g.answer ? `<details class="full-answer"><summary>What you said</summary><p class="said">${esc(g.answer)}</p></details>` : ''}
         <p style="margin-top:12px"><span class="ref">📖 ${esc(q.r)}</span>${it.hinted ? ' <span class="faint">You used a hint on this one.</span>' : ''}</p>
@@ -1201,9 +1215,9 @@
       needs.forEach(r => { (topics[r.q.t] = topics[r.q.t] || new Set()).add(r.q.r); });
       mockHtml = session.mockPass ? `
         <section class="banner ready"><h2><span class="sign-ready">STAGE CHECK PASSED</span></h2>
-        <p>${pct(session.mockPct)}% of your Mock Oral answers were graded "Mostly" or better. That's what a confident oral looks like.</p></section>` : `
+        <p>${pct(session.mockPct)}% of your Mock Oral answers were graded "Close" or better. That's what a confident oral looks like.</p></section>` : `
         <section class="banner hold"><h2><span class="sign-hold">HOLD SHORT</span> Not ready yet</h2>
-        <p>${pct(session.mockPct)}% of your answers were graded "Mostly" or better, and the standard is ${pct(REQ.mockPass)}%. <strong>That means it's time to go back to your study materials</strong> (and your CFI) on the topics below before trying the Mock Oral again. This is exactly why we practice here first.</p>
+        <p>${pct(session.mockPct)}% of your answers were graded "Close" or better, and the standard is ${pct(REQ.mockPass)}%. <strong>That means it's time to go back to your study materials</strong> (and your CFI) on the topics below before trying the Mock Oral again. This is exactly why we practice here first.</p>
         ${Object.keys(topics).length ? `<ul class="study-list">${Object.entries(topics).map(([t, refs]) => `<li><strong>${esc(t)}</strong><br><span class="ref">📖 ${[...refs].map(esc).join(' · ')}</span></li>`).join('')}</ul>` : ''}
         </section>`;
     }
@@ -1216,9 +1230,9 @@
         <h1>${esc(title)}</h1>
         <p class="muted" style="font-size:1.05rem">${n} question${n === 1 ? '' : 's'} answered out loud. That's ${n} fewer surprise${n === 1 ? '' : 's'} on checkride day.</p>
         <div class="stats">
-          <div class="stat"><div class="v">${count('nail')}</div><div class="l">😌 Nailed it</div></div>
-          <div class="stat"><div class="v">${count('mostly')}</div><div class="l">🙂 Mostly</div></div>
-          <div class="stat"><div class="v">${count('needs')}</div><div class="l">😬 Needs work</div></div>
+          <div class="stat"><div class="v">${count('nail')}</div><div class="l">✅ Satisfactory</div></div>
+          <div class="stat"><div class="v">${count('mostly')}</div><div class="l">👍 Close</div></div>
+          <div class="stat"><div class="v">${count('needs')}</div><div class="l">📖 Review this one</div></div>
           <div class="stat"><div class="v">+${fmt(session.earned)}</div><div class="l">Points this flight</div></div>
           <div class="stat"><div class="v">${pct(st.readiness)}%</div><div class="l">${st.rank.badge} Readiness</div></div>
         </div>
@@ -1227,9 +1241,9 @@
       ${scen && session.kind === 'scenario' ? `<section class="card"><h2>What the examiner was looking for</h2><ul class="study-list">${scen.debrief.map(p => `<li>${esc(p)}</li>`).join('')}</ul></section>` : ''}
       <section class="card">
         <h2>📚 Back to the books</h2>
-        ${needs.length ? `<p>These came up "Needs work." Look each one up in the reference before you practice it again. Reading the source is how the answer sticks.</p>
+        ${needs.length ? `<p>These came up "Review this one." Look each one up in the reference before you practice it again. Reading the source is how the answer sticks.</p>
           <ul class="study-list">${needs.map(r => `<li><strong>${esc(r.q.q)}</strong><br><span class="ref">📖 ${esc(r.q.r)}</span></li>`).join('')}</ul>` :
-          '<p>Nothing graded "Needs work" on this flight. Keep it up.</p>'}
+          '<p>Nothing graded "Review this one" on this flight. Keep it up.</p>'}
       </section>
       ${!st.ready ? `<section class="banner hold"><h2><span class="sign-hold">HOLD SHORT</span> ${esc(d.name)}: not ready yet</h2><p>${st.reqs.filter(r => r.ok).length} of ${st.reqs.length} sign-off requirements met. Keep studying the weak spots and practicing. Your sign-off unlocks when every requirement is met.</p></section>` : ''}
       <div class="row" style="margin-bottom:24px">
@@ -1261,7 +1275,7 @@
     session.graded = g;
     session.phase = 'reveal';
     session.autoSay = Store.state.settings.autoSay !== false && Speak.supported;
-    if (g.v === 'nail') toast(`Nailed it. +${g.pts} points`);
+    if (g.v === 'nail') toast(`Satisfactory. +${g.pts} points`);
     window.scrollTo(0, 0);
     animateIn();
     renderSession();
@@ -1343,7 +1357,7 @@
       startSession(mid, kind, { ...opts, breathe: false });
     },
     review(b) {
-      if (b.getAttribute('aria-disabled') === 'true') return toast('Nothing to review. Questions graded "Needs work" land here.');
+      if (b.getAttribute('aria-disabled') === 'true') return toast('Nothing to review. Questions graded "Review this one" land here.');
       startSession(b.dataset.mid, 'review', { breathe: false });
     },
     mock(b) {

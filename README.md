@@ -15,14 +15,14 @@ When a pilot creates their profile, they enter their name and **choose the check
 
 The goal can be changed any time in **Settings → Your checkride**. Progress in every checkride is kept even while it's locked.
 
-The home page is a dashboard for that one checkride: a readiness ring, points toward the goal, **how many points until the Mock Oral unlocks**, sign-off steps done, and a big **Continue practicing** button. Continue practicing glides smoothly into a flight that puts new questions and ones graded "Needs work" first. Below it, earlier unlocked checkrides are available for review, **How it works** walks through the four steps, and at the bottom three interactive scenarios for that checkride (ones not flown yet first) start with one click, with a link to see them all.
+The home page is a dashboard for that one checkride: a readiness ring, points toward the goal, **how many points until the Mock Oral unlocks**, sign-off steps done, and a big **Continue practicing** button. Continue practicing glides smoothly into a flight that puts new questions and ones graded "Review this one" first. Below it, earlier unlocked checkrides are available for review, **How it works** walks through the four steps, and at the bottom three interactive scenarios for that checkride (ones not flown yet first) start with one click, with a link to see them all.
 
 ## How it works
 
 1. Start from **Continue practicing**, or set up a custom flight (question count, think time, and topics).
 2. Choose how many questions, a think time, and topics. The bank is shuffled every time, with standard and "deep dive" questions mixed together like a real oral.
 3. Read the examiner's question while a gauge-style timer counts down, then **answer out loud**. The microphone writes down what you say as you talk (or you can type instead), and you can also save a recording to play back.
-4. **The site grades every answer for you.** It checks what you said against the key points the examiner wants to hear and gives a grade: Nailed it, Mostly, or Needs work, with each key point marked ✓ or ✗.
+4. **The site grades every answer for you.** It checks what you said against the key points the examiner wants to hear and grades it the way a DPE would: **Satisfactory**, **Close** (right idea, one pointer), or **Review this one**, followed by a short examiner's debrief with pointers toward the best answer.
 5. See **the simple answer**: the clearest, shortest way to say it, read out loud by a natural-sounding voice (tap **Hear it** to replay). The full checkride answer, what you said, and the reference are right below.
 6. A **comfort level** for each question (Comfortable, Getting comfortable, Not comfortable yet) is built from your last few grades, so you can see your confidence grow over time.
 
@@ -30,7 +30,7 @@ The home page is a dashboard for that one checkride: a readiness ring, points to
 More than 450 oral questions plus scenario questions: **Private 157 · Instrument 110 · Commercial 100 · CFI 100**. Each one has a checkride-ready answer, key points, a reference, and a simple spoken answer.
 
 ### Speech and grading
-Live speech-to-text uses the browser's speech recognition (Chrome, Edge, and Safari). Firefox and other browsers fall back to typing. Grading is relaxed on purpose, because on a checkride short and correct beats long: hitting about half the key points (at least two) is **Nailed it**, and any one key point is **Mostly**. Long answers get a gentle "say less" tip. It's forgiving with wording, numbers ("five hundred" or "500"), and units, but it's a practice tool, so a CFI's judgment always wins. **Settings → Answer voice** lets each pilot pick the voice, speed, and tone used to read answers, with a test button, and a switch turns off the automatic read-aloud.
+Live speech-to-text uses the browser's speech recognition (Chrome, Edge, and Safari). Firefox and other browsers fall back to typing. Grading follows how a DPE actually grades: give the core idea correctly and it's **Satisfactory**, and the debrief adds a pointer for anything that would make the answer even better. On a checkride short and correct beats long, so about a third of the key points (or the core point on a short question) is enough. Only an answer with nothing correct comes back as **Review this one**, with the key point to remember and where to look it up. Long answers get a gentle "say less" tip. It's forgiving with wording, numbers ("five hundred" or "500"), and units, but it's a practice tool, so a CFI's judgment always wins. **Settings → Answer voice** lets each pilot pick the voice, speed, and tone used to read answers, with a test button, and a switch turns off the automatic read-aloud.
 
 Stuck on a question? The **💡 hint** button under it tells you where to find the answer without giving it away: the CFR part and section, AIM paragraph, handbook chapter, or advisory circular, plus how many key points the examiner wants. The grade card notes when a hint was used.
 
@@ -54,9 +54,9 @@ Plates, holds, and instrument failures ask you to **say your answer out loud fir
 ### Points, Hold Short, and the sign-off
 | Earn points | |
 |---|---|
-| 😌 Graded Nailed it | +10 |
-| 🙂 Graded Mostly | +5 |
-| 😬 Graded Needs work | +2 |
+| ✅ Graded Satisfactory | +10 |
+| 👍 Graded Close | +5 |
+| 📖 Graded Review this one | +2 |
 | 🎙️ Recorded your answer | +3 |
 | ✍️ Wrote it in your own words (first time) | +5 |
 | 🗺️ Completed a scenario | +50 (repeat +10) |
@@ -70,9 +70,9 @@ A module shows **HOLD SHORT: not ready yet** until all six requirements are met.
 
 1. Reach the point goal (PPL 2,500 · IR 2,200 · CPL 2,000 · CFI 3,000)
 2. Practice at least 80% of the questions in every topic
-3. Master 75% of the bank ("Nailed it" on two different days)
+3. Master 75% of the bank ("Satisfactory" on two different days)
 4. Complete every checkride scenario
-5. Pass the Mock Oral (25 random questions + 1 scenario, at least 80% graded "Mostly" or better). It unlocks at 75% of the point goal.
+5. Pass the Mock Oral (25 random questions + 1 scenario, at least 80% graded "Close" or better). It unlocks at 75% of the point goal.
 6. Read the visuals: get every visual drill type right at least 3 times, and score 80% or better on your last 30 drill answers
 
 The sign-off is a personal confidence milestone, **not an FAA endorsement**.
