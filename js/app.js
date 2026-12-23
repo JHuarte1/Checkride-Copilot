@@ -294,11 +294,11 @@
   function studyListHtml(st) {
     const weak = st.topicStats.filter(t => t.weak);
     const uncovered = st.topicStats.filter(t => t.cov < REQ.coverage).map(t => t.t);
-    if (!st.practiced) return '<p><strong>Where to start:</strong> fly a 10-question practice flight to see where you stand. Anything graded "Review this one" will show up here with the reference to study.</p>';
+    if (!st.practiced) return '<p><strong>Where to start:</strong> fly a 10-question practice flight to see where you stand. Anything graded "Unsatisfactory" will show up here with the reference to study.</p>';
     let html = '';
     if (weak.length) {
       html += '<p><strong>Study these before practicing them again:</strong></p><ul class="study-list">' +
-        weak.map(t => `<li><strong>${esc(t.t)}</strong>${t.needs ? `: ${t.needs} question${t.needs > 1 ? 's' : ''} graded "Review this one"` : ': scores are low'}${t.refs.length ? `<br><span class="ref">📖 ${t.refs.map(esc).join(' · ')}</span>` : ''}</li>`).join('') + '</ul>';
+        weak.map(t => `<li><strong>${esc(t.t)}</strong>${t.needs ? `: ${t.needs} question${t.needs > 1 ? 's' : ''} graded "Unsatisfactory"` : ': scores are low'}${t.refs.length ? `<br><span class="ref">📖 ${t.refs.map(esc).join(' · ')}</span>` : ''}</li>`).join('') + '</ul>';
     }
     if (uncovered.length) html += `<p class="faint" style="margin-top:10px">Not practiced enough yet: ${uncovered.map(esc).join(', ')}.</p>`;
     if (st.weakDrills.length) html += `<p style="margin-top:10px"><strong>Visuals to review:</strong> ${st.weakDrills.map(k => `<a href="#/m/${st.def.id}/drills/${k}">${esc(Drills.TYPES[k].name)}</a>`).join(', ')}. Review them in the FAA Chart User's Guide, the AIM, or the Instrument Flying Handbook, then try again.</p>`;
@@ -333,7 +333,7 @@
         <a class="tile" href="#/m/${mid}/practice"><span class="t-icon">✈️</span><strong>Practice</strong><small>Shuffled questions with a think timer</small></a>
         <a class="tile" href="#/m/${mid}/drills"><span class="t-icon">🧭</span><strong>Visual drills</strong><small>VORs, charts, signs${mid === 'instrument' ? ', holds, plates' : ''}, and instruments</small></a>
         <a class="tile" href="#/m/${mid}/scenarios"><span class="t-icon">🗺️</span><strong>Checkride scenarios</strong><small>${st.scenDone} of ${d.scenarios.length} complete</small></a>
-        <button class="tile" data-act="review" data-mid="${mid}" ${review ? '' : 'aria-disabled="true"'}><span class="t-icon">🔁</span><strong>Review pattern</strong><small>${review ? `${review} question${review > 1 ? 's' : ''} graded "Review this one"` : 'Nothing to review right now'}</small></button>
+        <button class="tile" data-act="review" data-mid="${mid}" ${review ? '' : 'aria-disabled="true"'}><span class="t-icon">🔁</span><strong>Review pattern</strong><small>${review ? `${review} question${review > 1 ? 's' : ''} graded "Unsatisfactory"` : 'Nothing to review right now'}</small></button>
         <button class="tile" data-act="mock" data-mid="${mid}" ${st.mockUnlocked ? '' : 'aria-disabled="true"'}><span class="t-icon">📋</span><strong>Mock Oral</strong><small>${st.mockUnlocked ? `${REQ.mockSize} questions + 1 scenario, no topic filter` : `🔒 Unlocks at ${fmt(Math.round(d.goal * REQ.mockUnlock))} points`}</small></button>
       </div>
       <section class="card">
@@ -358,9 +358,9 @@
         <h2>How points work</h2>
         <p class="faint">Rating points count once per question per day, so steady practice beats cramming.</p>
         <div class="how-steps">
-          <div><b>✅ +${RATING.nail.pts}</b>Satisfactory</div>
-          <div><b>👍 +${RATING.mostly.pts}</b>Close, with a pointer</div>
-          <div><b>📖 +${RATING.needs.pts}</b>Review this one (practice still counts)</div>
+          <div><b>${RATING.nail.emoji} +${RATING.nail.pts}</b>Proficient</div>
+          <div><b>${RATING.mostly.emoji} +${RATING.mostly.pts}</b>Satisfactory</div>
+          <div><b>${RATING.needs.emoji} +${RATING.needs.pts}</b>Unsatisfactory (practice still counts)</div>
           <div><b>🎙️ +${BONUS.record}</b>Record your answer</div>
           <div><b>✍️ +${BONUS.notes}</b>Write it in your own words</div>
           <div><b>🗺️ +${BONUS.scenarioFirst}</b>Complete a scenario</div>
@@ -722,7 +722,7 @@
     if (kind === 'practice') {
       let pool = shuffle(d.questions.filter(q => !opts.topics || opts.topics.includes(q.t)));
       if (opts.smart) {
-        // Continue practicing: new questions and ones graded "Review this one" come first.
+        // Continue practicing: new questions and ones graded "Unsatisfactory" come first.
         const rank = q => { const r = Store.history(mid, q.id); if (!r.length) return 0; const v = r[r.length - 1].v; return v === 'needs' ? 0.5 : v === 'mostly' ? 1 : 2; };
         pool = pool.map(q => [rank(q) + Math.random() * 0.9, q]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
       }
@@ -1089,9 +1089,9 @@
     const missed = (g.missed || q.k.filter((_, i) => !g.hits[i])).slice(0, 2).map(m => `<b>${esc(lower(m))}</b>`);
     const list = missed.join(' and ');
     let say;
-    if (g.v === 'nail') say = missed.length ? `That's satisfactory. To make it your best answer, also mention ${list}.` : 'That\'s exactly what an examiner wants to hear: correct and to the point.';
-    else if (g.v === 'mostly') say = `You've got the right idea. I'd just add ${list}. The simple answer below shows a clean way to say it.`;
-    else say = `No problem, this one trips up a lot of pilots. The key thing to remember: <b>${esc(q.k[0])}</b>. Read it in ${esc(q.r)} and it'll stick next time.`;
+    if (g.v === 'nail') say = missed.length ? `If you want to round it out, you could also mention ${list}.` : 'That\'s exactly what an examiner wants to hear: correct, complete, and to the point.';
+    else if (g.v === 'mostly') say = `To make it a proficient answer, I'd add ${list}. The simple answer below shows a clean way to say it.`;
+    else say = `This one trips up a lot of pilots. The key thing to remember: <b>${esc(q.k[0])}</b>. Read it in ${esc(q.r)} and it'll stick next time.`;
     return `<div class="debrief"><p class="eyebrow">🎙️ Examiner's debrief</p><p>${say}</p></div>`;
   }
 
@@ -1112,7 +1112,7 @@
           <div class="grade-main">
             <p class="eyebrow">Graded by Checkride Copilot</p>
             <h2>${g.skipped ? 'Let\'s learn this one' : R.label}</h2>
-            <p class="muted" style="margin:0">${g.skipped ? 'No problem. Listen to the answer, then look it up in the reference.' : g.v === 'nail' ? 'An examiner would accept this answer.' : g.v === 'mostly' ? 'Right idea. The examiner would just add a pointer.' : 'An examiner would talk this one through with you.'}</p>
+            <p class="muted" style="margin:0">${g.skipped ? 'No problem. Listen to the answer, then look it up in the reference.' : g.v === 'nail' ? 'Very well done.' : g.v === 'mostly' ? 'Sounds good to me.' : 'You\'re getting there.'}</p>
           </div>
           <div class="grade-pts">${g.pts ? `+${g.pts}<small>pts</small>` : '<small>points already<br>counted today</small>'}</div>
         </div>
@@ -1223,9 +1223,9 @@
       needs.forEach(r => { (topics[r.q.t] = topics[r.q.t] || new Set()).add(r.q.r); });
       mockHtml = session.mockPass ? `
         <section class="banner ready"><h2><span class="sign-ready">STAGE CHECK PASSED</span></h2>
-        <p>${pct(session.mockPct)}% of your Mock Oral answers were graded "Close" or better. That's what a confident oral looks like.</p></section>` : `
+        <p>${pct(session.mockPct)}% of your Mock Oral answers were graded "Satisfactory" or better. That's what a confident oral looks like.</p></section>` : `
         <section class="banner hold"><h2><span class="sign-hold">HOLD SHORT</span> Not ready yet</h2>
-        <p>${pct(session.mockPct)}% of your answers were graded "Close" or better, and the standard is ${pct(REQ.mockPass)}%. <strong>That means it's time to go back to your study materials</strong> (and your CFI) on the topics below before trying the Mock Oral again. This is exactly why we practice here first.</p>
+        <p>${pct(session.mockPct)}% of your answers were graded "Satisfactory" or better, and the standard is ${pct(REQ.mockPass)}%. <strong>That means it's time to go back to your study materials</strong> (and your CFI) on the topics below before trying the Mock Oral again. This is exactly why we practice here first.</p>
         ${Object.keys(topics).length ? `<ul class="study-list">${Object.entries(topics).map(([t, refs]) => `<li><strong>${esc(t)}</strong><br><span class="ref">📖 ${[...refs].map(esc).join(' · ')}</span></li>`).join('')}</ul>` : ''}
         </section>`;
     }
@@ -1238,9 +1238,9 @@
         <h1>${esc(title)}</h1>
         <p class="muted" style="font-size:1.05rem">${n} question${n === 1 ? '' : 's'} answered out loud. That's ${n} fewer surprise${n === 1 ? '' : 's'} on checkride day.</p>
         <div class="stats">
-          <div class="stat"><div class="v">${count('nail')}</div><div class="l">✅ Satisfactory</div></div>
-          <div class="stat"><div class="v">${count('mostly')}</div><div class="l">👍 Close</div></div>
-          <div class="stat"><div class="v">${count('needs')}</div><div class="l">📖 Review this one</div></div>
+          <div class="stat"><div class="v">${count('nail')}</div><div class="l">${RATING.nail.emoji} Proficient</div></div>
+          <div class="stat"><div class="v">${count('mostly')}</div><div class="l">${RATING.mostly.emoji} Satisfactory</div></div>
+          <div class="stat"><div class="v">${count('needs')}</div><div class="l">${RATING.needs.emoji} Unsatisfactory</div></div>
           <div class="stat"><div class="v">+${fmt(session.earned)}</div><div class="l">Points this flight</div></div>
           <div class="stat"><div class="v">${pct(st.readiness)}%</div><div class="l">${st.rank.badge} Readiness</div></div>
         </div>
@@ -1249,9 +1249,9 @@
       ${scen && session.kind === 'scenario' ? `<section class="card"><h2>What the examiner was looking for</h2><ul class="study-list">${scen.debrief.map(p => `<li>${esc(p)}</li>`).join('')}</ul></section>` : ''}
       <section class="card">
         <h2>📚 Back to the books</h2>
-        ${needs.length ? `<p>These came up "Review this one." Look each one up in the reference before you practice it again. Reading the source is how the answer sticks.</p>
+        ${needs.length ? `<p>These came up "Unsatisfactory." Look each one up in the reference before you practice it again. Reading the source is how the answer sticks.</p>
           <ul class="study-list">${needs.map(r => `<li><strong>${esc(r.q.q)}</strong><br><span class="ref">📖 ${esc(r.q.r)}</span></li>`).join('')}</ul>` :
-          '<p>Nothing graded "Review this one" on this flight. Keep it up.</p>'}
+          '<p>Nothing graded "Unsatisfactory" on this flight. Keep it up.</p>'}
       </section>
       ${!st.ready ? `<section class="banner hold"><h2><span class="sign-hold">HOLD SHORT</span> ${esc(d.name)}: not ready yet</h2><p>${st.reqs.filter(r => r.ok).length} of ${st.reqs.length} sign-off requirements met. Keep studying the weak spots and practicing. Your sign-off unlocks when every requirement is met.</p></section>` : ''}
       <div class="row" style="margin-bottom:24px">
@@ -1283,7 +1283,7 @@
     session.graded = g;
     session.phase = 'reveal';
     session.autoSay = Store.state.settings.autoSay !== false && Speak.supported;
-    if (g.v === 'nail') toast(`Satisfactory. +${g.pts} points`);
+    if (g.v === 'nail') toast(`Proficient. Very well done! +${g.pts} points`);
     window.scrollTo(0, 0);
     animateIn();
     renderSession();
@@ -1365,7 +1365,7 @@
       startSession(mid, kind, { ...opts, breathe: false });
     },
     review(b) {
-      if (b.getAttribute('aria-disabled') === 'true') return toast('Nothing to review. Questions graded "Review this one" land here.');
+      if (b.getAttribute('aria-disabled') === 'true') return toast('Nothing to review. Questions graded "Unsatisfactory" land here.');
       startSession(b.dataset.mid, 'review', { breathe: false });
     },
     mock(b) {

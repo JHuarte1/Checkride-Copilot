@@ -146,11 +146,12 @@
     return wordHits >= need || (nums.length > 0 && numHits === nums.length && wordHits >= Math.min(need, 1));
   }
 
-  // Graded the way a DPE grades: if you give the core idea correctly, that's satisfactory, and the
-  // examiner adds a pointer for anything you left out. Only an answer with nothing correct needs review.
-  // About a third of the key points (at least one, two once there are four or more) is "Satisfactory".
-  // The first key point is the core of the answer, so saying it counts extra on short lists.
-  const NAIL = 0.3, MOSTLY = 0.15;
+  // Graded the way a DPE grades the oral, on three levels (internal keys kept so saved progress still works):
+  //   nail   = Proficient      "Very well done."     About 60% of the key points or more.
+  //   mostly = Satisfactory    "Sounds good to me."  Something correct: one key point on a normal list
+  //                                                  (about 15%), which the examiner builds on with a pointer.
+  //   needs  = Unsatisfactory  "You're getting there."
+  const NAIL = 0.6, MOSTLY = 0.15;
   const nailNeed = total => Math.max(1, Math.ceil(total * NAIL));
   const mostlyNeed = total => Math.max(1, Math.ceil(total * MOSTLY));
 
@@ -191,8 +192,8 @@
     const rel = ref.length && wordCount >= 3 ? ref.filter(w => wordHit(w, said)).length / ref.length : 0;
     const core = !!hits[0];
     let v = !total ? 'needs' : n >= nailNeed(total) ? 'nail' : n >= mostlyNeed(total) ? 'mostly' : 'needs';
-    if (v === 'mostly' && core && total <= 3) v = 'nail';
-    if (v === 'needs' && rel >= 0.3) v = 'mostly';
+    // The core point on a short list, or one point said in the simple answer's own words, still passes.
+    if (v === 'needs' && n >= 1 && ((core && total <= 3) || rel >= 0.3)) v = 'mostly';
     const missed = q.k.filter((_, i) => !hits[i]);
     // How long the simple answer is, so the app can coach toward saying less.
     const target = String(q.s || q.a || '').trim().split(/\s+/).length;
