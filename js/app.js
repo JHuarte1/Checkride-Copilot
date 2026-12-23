@@ -932,6 +932,13 @@
     }
     return `${r}.`;
   }
+  // Where this question sits in the FAA Airman Certification Standards (data/acs.js).
+  function acsInfo(q) { return CTP.acsFor && session ? CTP.acsFor(session.mid, q) : null; }
+  function acsLine(q) {
+    const a = acsInfo(q);
+    return a ? `<span class="ref acs-ref" title="${esc(a.name)} ACS (${esc(a.doc)})">🎯 ACS ${esc(a.code)}: Area ${esc(a.area)}, ${esc(a.areaName)} · Task ${esc(a.task)}, ${esc(a.taskName)}</span>` : '';
+  }
+
   function hintFor(q) {
     const parts = String(q.r || '').split(';').map(x => x.trim()).filter(Boolean);
     const where = parts.length ? parts.map(hintPart) : ['your FAR/AIM and the FAA handbooks.'];
@@ -939,6 +946,7 @@
     return `<div class="hint-box" role="note">
       <p class="eyebrow">💡 Hint: where to find it</p>
       <ul>${where.map(w => `<li>Check ${esc(w)}</li>`).join('')}</ul>
+      ${(a => a ? `<p class="faint">On the checkride, this is in the ${esc(a.name)} ACS, Area ${esc(a.area)} (${esc(a.areaName)}), Task ${esc(a.task)}: ${esc(a.taskName)}.</p>` : '')(acsInfo(q))}
       <p class="faint">The examiner wants to hear about ${n} key point${n > 1 ? 's' : ''}. Topic: ${esc(q.t)}.</p>
     </div>`;
   }
@@ -1126,7 +1134,7 @@
         <ul class="keypoints graded">${q.k.map((k, i) => `<li class="${g.hits[i] ? 'hit' : 'miss'}"><span class="mark" aria-label="${g.hits[i] ? 'You said this' : 'Could add'}">${g.hits[i] ? '✓' : '+'}</span><span>${esc(k)}</span></li>`).join('')}</ul>
         ${q.s ? `<details class="full-answer"><summary>Full checkride answer</summary><p class="answer">${esc(q.a)}</p></details>` : ''}
         ${g.answer ? `<details class="full-answer"><summary>What you said</summary><p class="said">${esc(g.answer)}</p></details>` : ''}
-        <p style="margin-top:12px"><span class="ref">📖 ${esc(q.r)}</span>${it.hinted ? ' <span class="faint">You used a hint on this one.</span>' : ''}</p>
+        <p style="margin-top:12px"><span class="ref">📖 ${esc(q.r)}</span> ${acsLine(q)}${it.hinted ? ' <span class="faint">You used a hint on this one.</span>' : ''}</p>
       </section>
       <section class="card">
         <h3>🎙️ Your recordings</h3>

@@ -386,6 +386,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--p
 .keypoints label:hover { background: var(--track); }
 .keypoints input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--ok); flex-shrink: 0; }
 .ref { font-family: var(--mono); font-size: .82rem; background: var(--track); padding: 6px 10px; border-radius: 8px; display: inline-block; }
+.ref.acs-ref { margin-top: 6px; background: var(--accent-soft); font-family: inherit; }
 .takes { display: grid; gap: 8px; }
 .take { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .take audio { flex: 1; min-width: 220px; height: 40px; }

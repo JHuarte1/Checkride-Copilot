@@ -27,12 +27,14 @@ The home page is a dashboard for that one checkride: a readiness ring, points to
 6. A **comfort level** for each question (Comfortable, Getting comfortable, Not comfortable yet) is built from your last few grades, so you can see your confidence grow over time.
 
 ### Question bank
-More than 450 oral questions plus scenario questions: **Private 157 · Instrument 110 · Commercial 100 · CFI 100**. Each one has a checkride-ready answer, key points, a reference, and a simple spoken answer.
+More than 570 oral questions plus scenario questions: **Private 203 · Instrument 133 · Commercial 114 · CFI 125**. Each one has a checkride-ready answer, key points, a reference, and a simple spoken answer.
+
+The bank is built around the FAA **Airman Certification Standards (ACS)**, the documents examiners use to plan the oral: Private Pilot FAA-S-ACS-6C, Instrument Rating FAA-S-ACS-8C, Commercial Pilot FAA-S-ACS-7B, and Flight Instructor FAA-S-ACS-25 (all on faa.gov). Every question is linked to the ACS Area of Operation and Task it tests (`data/acs.js`), and the grade card and hint show it, for example "🎯 ACS PA.I.B: Area I, Preflight Preparation · Task B, Airworthiness Requirements." The `data/*-acs.js` files add questions written straight from ACS knowledge and risk-management elements, phrased the way a DPE asks them ("Your rental has an inoperative fuel gauge. Can you go?").
 
 ### Speech and grading
 Live speech-to-text uses the browser's speech recognition (Chrome, Edge, and Safari). Firefox and other browsers fall back to typing. Grading follows how a DPE actually grades: give the core idea correctly and it's **Satisfactory**, and the debrief adds a pointer for anything that would make the answer even better. On a checkride short and correct beats long, so about a third of the key points (or the core point on a short question) is enough. Only an answer with nothing correct comes back as **Review this one**, with the key point to remember and where to look it up. Long answers get a gentle "say less" tip. It's forgiving with wording, numbers ("five hundred" or "500"), and units, but it's a practice tool, so a CFI's judgment always wins. **Settings → Answer voice** lets each pilot pick the voice, speed, and tone used to read answers, with a test button, and a switch turns off the automatic read-aloud.
 
-Stuck on a question? The **💡 hint** button under it tells you where to find the answer without giving it away: the CFR part and section, AIM paragraph, handbook chapter, or advisory circular, plus how many key points the examiner wants. The grade card notes when a hint was used.
+Stuck on a question? The **💡 hint** button under it tells you where to find the answer without giving it away: the CFR part and section, AIM paragraph, handbook chapter, or advisory circular, plus how many key points the examiner wants and which ACS task the question falls under. The grade card notes when a hint was used.
 
 ### Checkride scenarios
 Each certificate has twelve realistic, chained scenarios set at real airports (Catalina, Oshkosh, the Hudson River corridor, Arcata, Telluride, Leadville, and more), including a Pacific Northwest set: the San Juan Islands, Snoqualmie Pass, the Columbia River Gorge, winter IFR from Paine Field, crossing the Cascades, coastal fog at Astoria, Mt. Rainier tours, Boeing Field, Bend, and Hillsboro. Each one starts with an examiner briefing (aircraft, route, people on board, METAR/TAF/NOTAMs) that stays open beside every question so you can refer to it while you answer, and the situation changes as the questions go on. Weather is practice weather; always check current charts and the Chart Supplement for real flights.
@@ -93,12 +95,13 @@ It's a static site with no build step and no server. Open `index.html` in a brow
 The **About** page tells the story of Jack, the instrument-rated pilot who built Checkride Copilot. The disclaimer lives at the bottom of **Settings**; there's no footer on every page.
 
 ## Adding questions
-Questions live in `data/*.js`: one file per certificate, plus `data/*-more.js` (added with `CTP.addQuestions`) and `data/simple-*.js` (simple spoken answers, added with `CTP.addSimple`). Add an entry to `questions`:
+Questions live in `data/*.js`: one file per certificate, plus `data/*-more.js` and `data/*-acs.js` (added with `CTP.addQuestions`) and `data/simple-*.js` (simple spoken answers, added with `CTP.addSimple`). Add an entry to `questions`:
 
 ```js
 { id: 'p158',                 // unique and never reused (progress is keyed by id)
   t: 'Airspace',              // topic (new topics appear automatically)
   d: 'hard',                  // optional: marks a "Deep dive" question
+  acs: 'I.B',                 // optional: ACS Area.Task (otherwise data/acs.js works it out)
   q: 'The question as the examiner would ask it',
   a: 'The checkride-ready answer, in first person',
   k: ['Key point 1', 'Key point 2'],

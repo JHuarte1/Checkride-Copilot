@@ -215,7 +215,7 @@ CTP.addQuestions('private', [
     a: 'Indicated altitude is what the altimeter reads with the current setting. Pressure altitude is the reading with 29.92 set. Density altitude is pressure altitude corrected for temperature. True altitude is the height above mean sea level. Absolute altitude is the height above the ground.',
     k: ['Indicated', 'Pressure (29.92)', 'Density (corrected for temperature)', 'True (MSL)', 'Absolute (AGL)'], r: 'PHAK Ch. 8',
     s: 'Indicated is what the altimeter reads. Pressure is with 29.92 set. Density is pressure altitude corrected for temperature. True is above mean sea level. Absolute is above the ground.' },
-  { id: 'p134', t: 'Systems', q: 'What does "high to low, look out below" mean?',
+  { id: 'p134', t: 'Systems', q: 'You fly from an area of high pressure into low pressure without resetting your altimeter. What happens?',
     a: 'Flying from high pressure to low pressure, or from warm air to cold air, without updating the altimeter makes it read higher than my true altitude. I\'m actually lower than I think, which is dangerous near terrain. I keep the altimeter set to the nearest station.',
     k: ['High to low pressure or temperature', 'Altimeter reads higher than true altitude', 'Actually lower than indicated', 'Update the altimeter setting'], r: 'PHAK Ch. 8',
     s: 'Going from high to low pressure, or warm to cold air, the altimeter reads higher than my true altitude, so I\'m actually lower than indicated. I keep the setting updated.' },
