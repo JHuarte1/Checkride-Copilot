@@ -8,9 +8,9 @@
   const REQ = {
     coverage: 0.8,       // practice at least 80% of each topic's questions
     mastery: 0.75,       // master 75% of the bank
-    masteryDays: 2,      // "Nailed it" on this many different days = mastered
+    masteryDays: 2,      // "Satisfactory" or better on this many different days = mastered
     mockSize: 25,        // questions in the Mock Oral (plus one scenario)
-    mockPass: 0.8,       // 80% graded "Mostly" or better
+    mockPass: 0.8,       // 80% graded "Satisfactory" or better
     mockUnlock: 0.75,    // Mock Oral unlocks at 75% of the point goal
     refresherDays: 14,
     drillEach: 3,        // get every visual drill type right at least 3 times
@@ -19,9 +19,9 @@
   };
 
   const RATING = {
-    nail:   { label: 'Nailed it',  emoji: '😌', pts: 10, score: 1 },
-    mostly: { label: 'Mostly',     emoji: '🙂', pts: 5,  score: 0.6 },
-    needs:  { label: 'Needs work', emoji: '😬', pts: 2,  score: 0 }
+    nail:   { label: 'Proficient', emoji: '⭐', pts: 10, score: 1 },
+    mostly: { label: 'Satisfactory', emoji: '✅', pts: 7,  score: 0.8 },
+    needs:  { label: 'Unsatisfactory', emoji: '📖', pts: 2,  score: 0 }
   };
 
   const BONUS = { record: 3, notes: 5, session: 15, scenarioFirst: 50, scenarioRepeat: 10, dailyPractice: 10, drill: 2, drillDailyCap: 40 };
@@ -118,7 +118,7 @@
 
   function isMastered(rec) {
     if (!rec || !rec.r) return false;
-    return new Set(rec.r.filter(x => x.v === 'nail').map(x => x.d)).size >= REQ.masteryDays;
+    return new Set(rec.r.filter(x => x.v !== 'needs').map(x => x.d)).size >= REQ.masteryDays;
   }
   const latest = rec => (rec && rec.r && rec.r.length ? rec.r[rec.r.length - 1].v : null);
 
@@ -215,11 +215,11 @@
         detail: `${covered} of ${topics.length} topics with at least 80% of questions practiced`,
         pct: topicStats.reduce((s, x) => s + Math.min(1, x.cov / REQ.coverage), 0) / topics.length },
       { key: 'mastery', label: 'Master the questions', ok: mastered >= masteryNeed,
-        detail: `${mastered} mastered, ${masteryNeed} needed (75% of the bank). "Nailed it" on two different days = mastered`, pct: Math.min(1, mastered / masteryNeed) },
+        detail: `${mastered} mastered, ${masteryNeed} needed (75% of the bank). "Satisfactory" or better on two different days = mastered`, pct: Math.min(1, mastered / masteryNeed) },
       { key: 'scenarios', label: 'Complete every checkride scenario', ok: scenDone === def.scenarios.length,
         detail: `${scenDone} of ${def.scenarios.length} scenarios`, pct: scenDone / def.scenarios.length },
       { key: 'mock', label: 'Pass the Mock Oral', ok: mockPassed,
-        detail: mockPassed ? `Passed (best ${Math.round(bestMock * 100)}%)` : (m.mock.length ? `Best so far ${Math.round(bestMock * 100)}%. Need 80% "Mostly" or better` : `Unlocks at ${Math.round(def.goal * REQ.mockUnlock).toLocaleString()} points. Need 80% "Mostly" or better`),
+        detail: mockPassed ? `Passed (best ${Math.round(bestMock * 100)}%)` : (m.mock.length ? `Best so far ${Math.round(bestMock * 100)}%. Need 80% "Satisfactory" or better` : `Unlocks at ${Math.round(def.goal * REQ.mockUnlock).toLocaleString()} points. Need 80% "Satisfactory" or better`),
         pct: mockPassed ? 1 : Math.min(0.99, bestMock / REQ.mockPass) },
       { key: 'drills', label: 'Read the visuals', ok: drillsOk,
         detail: `${dTypesDone} of ${dTypes.length} drill types right ${REQ.drillEach}+ times. Last ${REQ.drillRecent} answers: ${recent.length < REQ.drillRecent ? `${recent.length} so far` : `${Math.round(dRecentPct * 100)}%`} (need ${Math.round(REQ.drillPass * 100)}%)`,

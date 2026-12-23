@@ -386,6 +386,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--p
 .keypoints label:hover { background: var(--track); }
 .keypoints input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--ok); flex-shrink: 0; }
 .ref { font-family: var(--mono); font-size: .82rem; background: var(--track); padding: 6px 10px; border-radius: 8px; display: inline-block; }
+.ref.acs-ref { margin-top: 6px; background: var(--accent-soft); font-family: inherit; }
 .takes { display: grid; gap: 8px; }
 .take { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .take audio { flex: 1; min-width: 220px; height: 40px; }
@@ -579,12 +580,12 @@ main.enter .grid > *:nth-child(n+5) { animation-delay: .26s; }
 .grade-card { border-top: 5px solid var(--ink-faint); }
 .grade-card.grade-nail { border-top-color: var(--ok); }
 .grade-card.grade-mostly { border-top-color: var(--accent); }
-.grade-card.grade-needs { border-top-color: var(--hold); }
+.grade-card.grade-needs { border-top-color: var(--primary); }
 .grade-top { display: flex; align-items: center; gap: 16px; }
 .grade-badge { font-size: 2.6rem; width: 68px; height: 68px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: var(--track); animation: pop .5s var(--ease) .1s both; }
 .grade-nail .grade-badge { background: var(--ok-soft); }
 .grade-mostly .grade-badge { background: var(--accent-soft); }
-.grade-needs .grade-badge { background: var(--hold-soft); }
+.grade-needs .grade-badge { background: var(--accent-soft); }
 .grade-main { flex: 1; min-width: 0; }
 .grade-main h2 { font-size: 1.6rem; margin: 0 0 2px; }
 .grade-main .eyebrow { margin: 0 0 2px; color: var(--ink-faint); }
@@ -617,10 +618,10 @@ main.enter .grid > *:nth-child(n+5) { animation-delay: .26s; }
 .keypoints.graded li:nth-child(2) { animation-delay: .06s; } .keypoints.graded li:nth-child(3) { animation-delay: .12s; }
 .keypoints.graded li:nth-child(4) { animation-delay: .18s; } .keypoints.graded li:nth-child(n+5) { animation-delay: .24s; }
 .keypoints.graded li.hit { background: var(--ok-soft); }
-.keypoints.graded li.miss { background: var(--hold-soft); }
+.keypoints.graded li.miss { background: var(--accent-soft); }
 .keypoints .mark { width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .8rem; color: #fff; margin-top: 1px; }
 .keypoints .hit .mark { background: var(--ok); }
-.keypoints .miss .mark { background: var(--hold); }
+.keypoints .miss .mark { background: var(--accent); }
 .full-answer { margin-top: 10px; border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
 .full-answer summary { cursor: pointer; font-weight: 700; }
 .full-answer p { margin: 10px 0 2px; }
@@ -800,6 +801,12 @@ main:has(.scen-layout) { max-width: 1200px; }
 /* ---------- Settings: back to the presentation */
 .deck-row{justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 .deck-row .back{margin:0}
+
+/* ---------- Examiner's debrief on the grade card */
+.debrief{margin:14px 0 4px;padding:12px 16px;border-radius:12px;background:var(--accent-soft);border-left:4px solid var(--accent)}
+.debrief .eyebrow{margin:0 0 4px}
+.debrief p:last-child{margin:0;line-height:1.5}
+.kp-legend{font-size:.8rem;font-weight:500;color:var(--ink-faint);margin-left:8px}
 
 /* ---------- Hint */
 .hint-slot{text-align:center;margin:-4px 0 14px}

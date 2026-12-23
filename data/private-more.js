@@ -117,18 +117,6 @@ CTP.addQuestions('private', [
     s: 'Stay at least 2,000 feet AGL over national parks, wildlife refuges, and wilderness areas. It\'s usually voluntary, but I check the chart notes.' },
 
   // ---------- Regulations
-  { id: 'p111', t: 'Regulations', q: 'Where is aerobatic flight not allowed?',
-    a: 'Not over a congested area or an open-air assembly of people, not within the lateral boundaries of Class B, C, D, or E surface areas for an airport, not within 4 NM of the centerline of a federal airway, not below 1,500 feet AGL, and not when flight visibility is less than 3 statute miles.',
-    k: ['Not over congested areas or open-air assemblies', 'Not in Class B, C, D, or E surface areas', 'Not within 4 NM of a federal airway', 'Not below 1,500 AGL or under 3 SM visibility'], r: '14 CFR 91.303',
-    s: 'Not over a congested area or an open-air assembly, not in a Class B, C, D, or E surface area, not within 4 NM of a federal airway, not below 1,500 AGL, and not with less than 3 miles visibility.' },
-  { id: 'p112', t: 'Regulations', q: 'When are parachutes required?',
-    a: 'With anyone on board other than a crewmember, each occupant must wear an approved parachute for any maneuver that exceeds 60 degrees of bank or 30 degrees nose-up or nose-down. The exception is flight training for a certificate or rating, like spins, when given by a CFI or ATP.',
-    k: ['More than 60° bank', 'More than 30° nose up or down', 'When carrying anyone other than crew', 'Exception: training for a certificate or rating with a CFI'], r: '14 CFR 91.307',
-    s: 'With anyone other than crew on board, everyone wears a parachute for any maneuver past 60 degrees of bank or 30 degrees nose up or down. The exception is training for a certificate or rating with a CFI.' },
-  { id: 'p113', t: 'Regulations', q: 'Can you drop something from an airplane in flight?',
-    a: 'Yes, the regulations don\'t prohibit it, as long as I take reasonable precautions to avoid injury or damage to persons or property on the surface.',
-    k: ['Not prohibited', 'Reasonable precautions', 'Avoid injury or damage on the surface'], r: '14 CFR 91.15',
-    s: 'Yes, it\'s not prohibited, as long as I take reasonable precautions to avoid injury or damage to people or property on the surface.' },
   { id: 'p114', t: 'Regulations', q: 'When are position lights required, and can you turn off the anticollision lights?',
     a: 'Position lights are required from sunset to sunrise. If the airplane has anticollision lights, they must be on during all operations, but the PIC can turn them off when it\'s safer to do so, like in clouds where the strobe reflection is disorienting.',
     k: ['Position lights: sunset to sunrise', 'Anticollision lights on for all operations', 'PIC may turn them off for safety'], r: '14 CFR 91.209',
@@ -149,10 +137,6 @@ CTP.addQuestions('private', [
     a: 'Under Part 91 the PIC decides. Portable electronic devices may be used if the operator or PIC has determined they won\'t cause interference with the navigation or communication systems.',
     k: ['PIC or operator decides', 'Must not cause interference', 'Navigation and communication systems'], r: '14 CFR 91.21',
     s: 'The PIC or operator decides. Yes, if I as PIC determine that it won\'t cause interference with the navigation or communication systems.' },
-  { id: 'p119', t: 'Regulations', q: 'What does "careless or reckless operation" mean in the regulations?',
-    a: 'No one may operate an aircraft in a careless or reckless manner that endangers the life or property of another. It applies in the air and on the ground, and the FAA often adds it to other violations. Good judgment and following procedures keep me clear of it.',
-    k: ['No careless or reckless operation', 'Endangering life or property', 'Applies in the air and on the ground'], r: '14 CFR 91.13',
-    s: 'No one may operate an aircraft in a careless or reckless way that endangers life or property. It applies in the air and on the ground.' },
 
   // ---------- Performance & W&B
   { id: 'p120', t: 'Performance & W&B', q: 'How do you find pressure altitude and density altitude?',
@@ -215,7 +199,7 @@ CTP.addQuestions('private', [
     a: 'Indicated altitude is what the altimeter reads with the current setting. Pressure altitude is the reading with 29.92 set. Density altitude is pressure altitude corrected for temperature. True altitude is the height above mean sea level. Absolute altitude is the height above the ground.',
     k: ['Indicated', 'Pressure (29.92)', 'Density (corrected for temperature)', 'True (MSL)', 'Absolute (AGL)'], r: 'PHAK Ch. 8',
     s: 'Indicated is what the altimeter reads. Pressure is with 29.92 set. Density is pressure altitude corrected for temperature. True is above mean sea level. Absolute is above the ground.' },
-  { id: 'p134', t: 'Systems', q: 'What does "high to low, look out below" mean?',
+  { id: 'p134', t: 'Systems', q: 'You fly from an area of high pressure into low pressure without resetting your altimeter. What happens?',
     a: 'Flying from high pressure to low pressure, or from warm air to cold air, without updating the altimeter makes it read higher than my true altitude. I\'m actually lower than I think, which is dangerous near terrain. I keep the altimeter set to the nearest station.',
     k: ['High to low pressure or temperature', 'Altimeter reads higher than true altitude', 'Actually lower than indicated', 'Update the altimeter setting'], r: 'PHAK Ch. 8',
     s: 'Going from high to low pressure, or warm to cold air, the altimeter reads higher than my true altitude, so I\'m actually lower than indicated. I keep the setting updated.' },

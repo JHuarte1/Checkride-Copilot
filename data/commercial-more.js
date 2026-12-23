@@ -81,10 +81,6 @@ CTP.addQuestions('commercial', [
     a: 'Shock cooling is a rapid drop in cylinder head temperature, often from a quick power reduction during a fast descent. It can crack cylinders. I prevent it by planning gradual power reductions, keeping cylinder temperatures changing no more than about 50°F per minute, and closing the cowl flaps in the descent.',
     k: ['Rapid drop in cylinder temperature', 'Can crack cylinders', 'Gradual power reductions', 'Close cowl flaps on descent'], r: 'PHAK Ch. 7',
     s: 'Shock cooling is a rapid drop in cylinder temperature that can crack cylinders. I reduce power gradually and close the cowl flaps on the descent.' },
-  { id: 'c071', t: 'Complex Systems', d: 'hard', q: 'How does a full-authority digital engine control (FADEC) change engine management?',
-    a: 'FADEC electronically controls fuel and ignition timing, so there\'s no mixture or separate prop lever for me to manage. It adjusts automatically for altitude and temperature. It needs electrical power, so I know the backup power source and the failure procedures in the POH.',
-    k: ['Electronically controls fuel and ignition', 'No manual mixture', 'Adjusts for altitude and temperature', 'Needs electrical power: know the backup'], r: 'PHAK Ch. 7',
-    s: 'FADEC electronically controls fuel and ignition, so there\'s no manual mixture. It adjusts for altitude and temperature, but it needs electrical power, so I know the backup.' },
 
   // ---------- Commercial Maneuvers
   { id: 'c072', t: 'Commercial Maneuvers', q: 'What are the standards for a short-field landing on the commercial checkride?',

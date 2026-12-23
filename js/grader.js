@@ -65,7 +65,16 @@
     [/\bft per min\b|\bft a min\b|\bft min\b/g, 'fpm'], [/\bkias\b|\bkt indicated\b|\bktas\b/g, 'kt'], [/\bft per nm\b/g, 'ftpernm'],
     [/\bads\b/g, 'ad'], [/\bvors\b/g, 'vor'], [/\bnotam s\b/g, 'notam'], [/\bblood alcohol\b|\bbac\b/g, 'bac'],
     [/\bcannot\b|\bcan'?t\b/g, 'not'], [/\bdon'?t\b|\bdoesn'?t\b|\bwon'?t\b|\bisn'?t\b|\baren'?t\b|\bnever\b/g, 'not'],
-    [/\bmust\b|\brequired?\b|\brequires\b|\bneeds?\b|\bhave to\b|\bhas to\b/g, 'require']
+    [/\bmust\b|\brequired?\b|\brequires\b|\bneeds?\b|\bhave to\b|\bhas to\b/g, 'require'],
+    // Everyday words a pilot says out loud, folded into the word the key point uses.
+    [/\blicen[cs]es?\b/g, 'certificate'], [/\bphoto id\b|\bidentification\b|\bid\b|\bdriver.?s license\b/g, 'id'],
+    [/\bairplanes?\b|\bplanes?\b|\baircrafts?\b/g, 'aircraft'], [/\bpaid\b|\bpay\b|\bmoney\b|\bhire\b|\bcompensation\b/g, 'compensation'],
+    [/\bcleared\b|\bclearances?\b/g, 'clearance'], [/\bruns? out\b|\blapses?\b|\bexpires?\b|\bexpired\b|\bgood for\b|\bvalid\b/g, 'expire'],
+    [/\binspections?\b|\binspected\b|\bchecks?\b|\bchecked\b/g, 'inspect'], [/\bairborne\b|\bdeparts?\b|\bdeparted\b|\bdeparture\b|\bleave\b/g, 'takeoff'],
+    [/\bgoes up\b|\bgo up\b|\brises?\b|\bhigher\b|\bincreases?d?\b|\bmore\b/g, 'increase'], [/\bgoes down\b|\bgo down\b|\bdrops?\b|\blower\b|\bdecreases?d?\b|\bless\b|\breduces?d?\b/g, 'decrease'],
+    [/\bsix months\b/g, '6 month'], [/\btwelve months\b|\ba year\b|\bannual(ly)?\b|\bevery year\b/g, '12 month'], [/\btwo years\b|\bevery other year\b/g, '24 month'],
+    [/\bweather\b|\bwx\b|\bforecasts?\b|\bmetars?\b|\btafs?\b/g, 'weather'], [/\bradios?\b|\bcomms?\b/g, 'radio'],
+    [/\bcall(ing)? atc\b|\btalk(ing)? to atc\b|\bcontact(ing)? atc\b/g, 'communicate atc']
   ];
 
   // Spelled-out letters from speech recognition ("v o r") become one word.
@@ -123,10 +132,10 @@
   }
 
   // Grade one key point against the words the student said.
-  function pointCovered(point, said) {
+  function pointCovered(point, said, saidText) {
     const main = point.replace(/\([^)]*\)/g, ' ');           // parentheses hold optional detail
     const toks = [...new Set(tokens(main))];
-    if (!toks.length) return true;
+    if (!toks.length) { const raw = normalize(main); return !!raw && saidText.includes(raw); } // all common words: match the phrase itself
     const nums = toks.filter(w => /^\d/.test(w));
     const words = toks.filter(w => !/^\d/.test(w));
     const numHits = nums.filter(n => said.has(n)).length;
@@ -137,10 +146,13 @@
     return wordHits >= need || (nums.length > 0 && numHits === nums.length && wordHits >= Math.min(need, 1));
   }
 
-  // Relaxed on purpose: on a checkride, short and correct beats long and complete.
-  // About half the key points (and at least two) is "Nailed it". Any one key point is "Mostly".
-  const NAIL = 0.5, MOSTLY = 0.2;
-  const nailNeed = total => Math.max(Math.min(2, total), Math.ceil(total * NAIL));
+  // Graded the way a DPE grades the oral, on three levels (internal keys kept so saved progress still works):
+  //   nail   = Proficient      "Very well done."     About 60% of the key points or more.
+  //   mostly = Satisfactory    "Sounds good to me."  Something correct: one key point on a normal list
+  //                                                  (about 15%), which the examiner builds on with a pointer.
+  //   needs  = Unsatisfactory  "You're getting there."
+  const NAIL = 0.6, MOSTLY = 0.15;
+  const nailNeed = total => Math.max(1, Math.ceil(total * NAIL));
   const mostlyNeed = total => Math.max(1, Math.ceil(total * MOSTLY));
 
   // Each key point also gets the sentence of the model answer that explains it, so a student
@@ -169,15 +181,23 @@
 
   function grade(q, answer) {
     const said = new Set(tokens(answer));
+    const saidText = ' ' + normalize(answer) + ' ';
     const wordCount = String(answer || '').trim().split(/\s+/).filter(Boolean).length;
     const alts = altFor(q);
-    const hits = q.k.map((p, i) => wordCount >= 2 && (pointCovered(p, said) || altCovered(p, alts[i], said)));
+    const hits = q.k.map((p, i) => wordCount >= 2 && (pointCovered(p, said, saidText) || altCovered(p, alts[i], said)));
     const n = hits.filter(Boolean).length, total = q.k.length;
     const score = total ? n / total : 0;
-    const v = !total ? 'needs' : n >= nailNeed(total) ? 'nail' : n >= mostlyNeed(total) ? 'mostly' : 'needs';
+    // How much of the simple answer's wording they used, for answers that circle the right idea.
+    const ref = [...new Set(tokens((q.s || q.a || '') + ' ' + q.k.join(' ')))].filter(w => !/^\d/.test(w));
+    const rel = ref.length && wordCount >= 3 ? ref.filter(w => wordHit(w, said)).length / ref.length : 0;
+    const core = !!hits[0];
+    let v = !total ? 'needs' : n >= nailNeed(total) ? 'nail' : n >= mostlyNeed(total) ? 'mostly' : 'needs';
+    // The core point on a short list, or one point said in the simple answer's own words, still passes.
+    if (v === 'needs' && n >= 1 && ((core && total <= 3) || rel >= 0.3)) v = 'mostly';
+    const missed = q.k.filter((_, i) => !hits[i]);
     // How long the simple answer is, so the app can coach toward saying less.
     const target = String(q.s || q.a || '').trim().split(/\s+/).length;
-    return { hits, covered: n, total, score, v, words: wordCount, target,
+    return { hits, covered: n, total, score, v, words: wordCount, target, core, rel, missed,
       nailAt: total ? nailNeed(total) / total : 1, mostlyAt: total ? mostlyNeed(total) / total : 1,
       long: wordCount > Math.max(70, target * 2.5) };
   }
